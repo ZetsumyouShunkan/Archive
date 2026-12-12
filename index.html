@@ -1045,67 +1045,166 @@ body.battle-active .action-stage.fx-stage:before{animation:stageSweep .9s ease}
 }
 
 
-/* Full-screen battle cut-in: separated transparent portraits + impact effects. */
+
+/* CUT-IN ENGINE styles (cx.js) — fullscreen overlay, isolated actor/target lanes, layered FX. */
 body.battle-active .battle-action-cinematic[hidden]{display:none!important}
-body.battle-active .battle-action-cinematic{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:100000;display:block;overflow:hidden;pointer-events:none;isolation:isolate;background:rgba(34,42,55,.84);backdrop-filter:grayscale(1) brightness(.42) blur(3px);-webkit-backdrop-filter:grayscale(1) brightness(.42) blur(3px);animation:cinematicWashIn .22s ease-out both}
-@keyframes cinematicWashIn{from{opacity:0}to{opacity:1}}
-body.battle-active .battle-action-cinematic:before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.22),transparent 62%),linear-gradient(115deg,transparent 0 15%,rgba(255,255,255,.12) 15.2% 15.7%,transparent 16% 83%,rgba(96,190,255,.15) 83.3% 84%,transparent 84.3%);}
-body.battle-active .battle-action-cinematic:after{content:"";position:absolute;inset:-20%;z-index:1;opacity:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 7%,rgba(255,255,255,.0) 7.2% 7.8%,rgba(255,255,255,.22) 8% 8.25%,transparent 8.5% 15%);}
-body.battle-active .battle-action-cinematic.fx-hit:after,body.battle-active .battle-action-cinematic.fx-match:after{opacity:.85;animation:cinematicSlash .48s ease-out both}
-@keyframes cinematicSlash{0%{transform:translateX(-12%) scaleX(.5);opacity:0}30%{opacity:1}100%{transform:translateX(12%) scaleX(1.15);opacity:0}}
-body.battle-active .cinematic-duel{position:absolute;inset:0;z-index:2;display:flex;align-items:stretch;justify-content:space-between;width:100%;height:100%;}
-body.battle-active .cinematic-person{position:relative;top:auto;bottom:auto;width:43%;height:100%;min-width:0;overflow:visible;display:flex;align-items:flex-end;justify-content:center;color:#fff;text-align:center;}
-body.battle-active .cinematic-actor{order:0;margin-left:1%;padding-right:2%;}
-body.battle-active .cinematic-target-zone{position:relative;order:2;width:43%;height:100%;min-width:0;display:flex;align-items:stretch;justify-content:flex-end;}
-body.battle-active .cinematic-target-zone .cinematic-main-target{position:relative;inset:auto;width:100%;height:100%;}
-body.battle-active .cinematic-main-target{padding-left:2%;margin-right:1%;}
-body.battle-active .cinematic-portrait{position:absolute;inset:5% 0 0;width:100%;height:95%;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none;}
-body.battle-active .cinematic-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:drop-shadow(0 12px 18px rgba(0,0,0,.48));}
-body.battle-active .cinematic-actor .cinematic-portrait img{object-position:center bottom;}
-body.battle-active .cinematic-main-target .cinematic-portrait img{object-position:center bottom;}
-body.battle-active .cinematic-person>strong{position:absolute;left:8%;right:8%;bottom:calc(7% + env(safe-area-inset-bottom));z-index:8;display:block;margin:0;padding:7px 10px;border:1px solid rgba(255,255,255,.8);background:rgba(12,26,44,.78);color:#fff;font-size:clamp(11px,1.6vw,17px);font-weight:1000;letter-spacing:.06em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;text-shadow:0 2px 8px #000;}
-body.battle-active .cinematic-actor>strong{border-left:4px solid #ffb45e;}
-body.battle-active .cinematic-main-target>strong{border-left:4px solid #68c8ff;}
-body.battle-active .cinematic-heading{position:absolute;left:34%;right:34%;top:15%;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;padding:12px 18px;text-align:center;color:#172b42;background:linear-gradient(135deg,#fff,#e8f2f8);border:2px solid rgba(255,255,255,.9);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));}
-body.battle-active .cinematic-heading span{font-size:clamp(8px,1vw,12px);font-weight:1000;letter-spacing:.18em;color:#267da8;}
-body.battle-active .cinematic-heading strong{font-size:clamp(14px,2.3vw,26px);line-height:1.25;font-weight:1000;overflow-wrap:anywhere;}
-body.battle-active .cinematic-arrow{position:absolute;left:50%;top:55%;z-index:18;display:grid;place-items:center;width:clamp(34px,5vw,58px);height:clamp(34px,5vw,58px);border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#ffbf68,#e56a32);box-shadow:0 0 0 7px rgba(255,255,255,.12),0 8px 25px #0008;color:#fff;font-size:clamp(16px,2vw,24px);transform:translate(-50%,-50%);}
-body.battle-active .cinematic-sub-targets{position:absolute;right:0;top:25%;bottom:23%;z-index:20;width:clamp(48px,7vw,88px);display:flex;flex-direction:column;justify-content:center;gap:8px;}
-body.battle-active .cinematic-sub-target{display:flex;flex:1 1 0;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;background:rgba(14,31,50,.9);border:1px solid #9bdcff;box-shadow:0 5px 14px #0008;}
-body.battle-active .cinematic-sub-target img{width:100%;height:calc(100% - 18px);min-height:0;object-fit:contain;object-position:center bottom;}
-body.battle-active .cinematic-sub-target span{max-width:100%;font-size:clamp(6px,.75vw,9px);font-weight:1000;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-body.battle-active .cinematic-sub-target small{font-size:6px;font-weight:1000;color:#8ed9ff;}
-body.battle-active .cinematic-caption{position:absolute;left:20%;right:20%;bottom:calc(1.5% + env(safe-area-inset-bottom));z-index:22;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;color:#fff;font-size:clamp(8px,.9vw,11px);text-shadow:0 2px 8px #000,0 0 12px #000;}
-body.battle-active .cinematic-caption b{font-size:clamp(10px,1.2vw,14px);color:#fff;}
-body.battle-active .cinematic-caption-arrow{color:#ffc36f;font-weight:1000;}
-body.battle-active .cinematic-caption small{color:#bfeaff;font-weight:900;}
-body.battle-active .cinematic-duel.solo{justify-content:center;}
-body.battle-active .cinematic-duel.solo .cinematic-actor{width:56%;margin:0;padding:0;}
-body.battle-active .cinematic-duel.solo .cinematic-heading{top:12%;}
-body.battle-active .battle-action-cinematic.fx-hit .cinematic-actor{animation:cinematicActorImpact .22s ease-out;}
-body.battle-active .battle-action-cinematic.fx-hit .cinematic-main-target{animation:cinematicTargetImpact .28s ease-out;}
-body.battle-active .battle-action-cinematic.fx-good:before{background:radial-gradient(ellipse at 50% 48%,rgba(92,210,255,.3),transparent 58%),linear-gradient(115deg,transparent 0 15%,rgba(255,255,255,.12) 15.2% 15.7%,transparent 16% 83%,rgba(96,190,255,.15) 83.3% 84%,transparent 84.3%);}
-@keyframes cinematicActorImpact{0%{transform:translateX(-9px)}100%{transform:translateX(0)}}
-@keyframes cinematicTargetImpact{0%{transform:translateX(9px);filter:brightness(1.8)}100%{transform:translateX(0);filter:brightness(1)}}
-body.battle-active .battle-action-cinematic.is-continuous{animation:none;}
-body.battle-active .battle-action-cinematic.is-continuous .cinematic-person{animation:none!important;}
+body.battle-active .battle-action-cinematic{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:100000;display:block;overflow:hidden;pointer-events:none;isolation:isolate;background:rgba(28,36,50,.84);backdrop-filter:grayscale(1) brightness(.36) blur(4px);-webkit-backdrop-filter:grayscale(1) brightness(.36) blur(4px);opacity:0;transition:opacity .42s ease;}
+body.battle-active .battle-action-cinematic.cx-on{opacity:1}
+body.battle-active .battle-action-cinematic.cx-intro{animation:cxWash .7s ease-out both}
+@keyframes cxWash{0%{opacity:0}40%{opacity:1}100%{opacity:1}}
+.cx-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(255,255,255,.19),transparent 56%),linear-gradient(135deg,rgba(10,20,38,.42),rgba(10,20,38,.78));}
+.cx-stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;}
+.cx-stage:before{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(128deg,transparent 0 8%,rgba(255,255,255,.025) 8.1% 8.3%,transparent 8.5% 16%);pointer-events:none;}
+.cx-channel{position:absolute;z-index:3;left:50%;top:-12%;width:clamp(76px,13vw,180px);height:124%;transform:translateX(-50%) skewX(-13deg);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.28) 48%,rgba(255,255,255,.035));border-left:2px solid rgba(255,255,255,.3);border-right:2px solid rgba(255,255,255,.3);box-shadow:0 0 45px rgba(255,255,255,.16);}
+.cx-lane{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;isolation:isolate;}
+.cx-lane-actor{left:0;clip-path:polygon(0 0,100% 0,88% 100%,0 100%);}
+.cx-lane-target{right:0;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);}
+.cx-panel{position:absolute;inset:0;z-index:0;}
+.cx-lane-actor .cx-panel{background:linear-gradient(140deg,rgba(255,126,48,.24),rgba(89,34,49,.08) 55%,transparent 84%);}
+.cx-lane-target .cx-panel{background:linear-gradient(220deg,rgba(71,174,255,.24),rgba(34,60,107,.12) 55%,transparent 84%);}
+.cx-edge{position:absolute;z-index:4;top:-10%;bottom:-10%;width:4px;opacity:.85;}
+.cx-lane-actor .cx-edge{right:9%;transform:rotate(7deg);background:linear-gradient(transparent,#ffb45e 22%,#fff1d4 50%,#ff8a35 78%,transparent);box-shadow:0 0 18px #ff9a42;}
+.cx-lane-target .cx-edge{left:9%;transform:rotate(7deg);background:linear-gradient(transparent,#78d5ff 22%,#e7f8ff 50%,#4aaeff 78%,transparent);box-shadow:0 0 18px #63baff;}
+.cx-slot{position:absolute;inset:0;z-index:2;}
+.cx-person{position:absolute;inset:0;display:block;overflow:hidden;isolation:isolate;}
+.cx-art{position:absolute;inset:4% 5% 0;display:flex;align-items:flex-end;justify-content:center;overflow:visible;}
+.cx-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:drop-shadow(0 12px 18px rgba(0,0,0,.62));transform-origin:50% 80%;}
+.cx-lane-actor .cx-art{right:10%;}
+.cx-lane-target .cx-art{left:10%;}
+.cx-person.is-enter{animation:cxPersonEnter .62s cubic-bezier(.16,.82,.24,1) both;}
+.cx-lane-actor .cx-person.is-enter{--cx-enter-x:-8%;}
+.cx-lane-target .cx-person.is-enter{--cx-enter-x:8%;}
+@keyframes cxPersonEnter{from{opacity:0;transform:translateX(var(--cx-enter-x,0)) scale(.96);filter:brightness(1.5)}to{opacity:1;transform:translateX(0) scale(1);filter:brightness(1)}}
+.cx-person.is-leave{animation:cxPersonLeave .36s ease-in both;}
+@keyframes cxPersonLeave{to{opacity:0;transform:translateY(2%) scale(.98)}}
+.cx-person.is-down{filter:grayscale(.9) brightness(.55);}
+.cx-plate{position:absolute;left:7%;right:12%;bottom:calc(5% + env(safe-area-inset-bottom));z-index:5;padding:8px 10px 9px;background:linear-gradient(100deg,rgba(8,18,33,.95),rgba(18,34,54,.8));border:1px solid rgba(255,255,255,.75);box-shadow:0 7px 24px rgba(0,0,0,.42);color:#fff;}
+.cx-lane-target .cx-plate{left:12%;right:7%;text-align:right;}
+.cx-tags{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;}
+.cx-lane-target .cx-tags{flex-direction:row-reverse;}
+.cx-role,.cx-team{font-size:clamp(8px,1.05vw,12px);font-weight:1000;letter-spacing:.06em;}
+.cx-role{padding:2px 6px;background:#ff9f45;color:#261b14;}
+.cx-lane-target .cx-role{background:#79ceff;color:#102b43;}
+.cx-team{color:#b7c9dc;}
+.cx-pname{display:block;font-size:clamp(13px,2vw,22px);line-height:1.15;font-weight:1000;text-shadow:0 2px 7px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cx-hp{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10px;font-weight:900;color:#fff;}
+.cx-lane-target .cx-hp{flex-direction:row-reverse;}
+.cx-hp-num{white-space:nowrap;font-size:9px;color:#e5edf5;}
+.cx-hp-bar{position:relative;display:block;flex:1;min-width:25px;height:5px;border-radius:8px;background:rgba(255,255,255,.17);overflow:hidden;}
+.cx-hp-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;}
+.cx-hp-trail{background:rgba(255,190,90,.55);transition:width .35s ease;}
+.cx-hp-fill{background:linear-gradient(90deg,#6fe0a8,#c6ffca);transition:width .3s ease;}
+.cx-lane-target .cx-hp-fill{background:linear-gradient(90deg,#65c6ff,#c5efff);}
+.cx-shield{font-size:9px;color:#8edbff;white-space:nowrap;}
+.cx-tint{position:absolute;inset:0;z-index:6;opacity:0;pointer-events:none;mix-blend-mode:screen;}
+.cx-lane-actor .cx-tint{background:rgba(255,145,58,.34);}
+.cx-lane-target .cx-tint{background:rgba(76,183,255,.38);}
+.cx-tint.on{animation:cxTintPulse .5s ease-out;}
+@keyframes cxTintPulse{0%{opacity:.9}100%{opacity:0}}
+.cx-subs{position:absolute;z-index:8;right:2%;top:20%;bottom:24%;width:clamp(48px,9vw,105px);display:flex;flex-direction:column;justify-content:center;gap:7px;}
+.cx-sub{position:relative;display:flex;min-height:0;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 2px;border:1px solid rgba(132,213,255,.8);background:rgba(8,24,43,.9);box-shadow:0 4px 14px #0009;overflow:hidden;color:#fff;}
+.cx-sub img{width:100%;height:calc(100% - 20px);min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 4px #000);}
+.cx-sub-tag{font-size:7px;font-weight:1000;color:#86d8ff;letter-spacing:.1em;}
+.cx-sub em{display:block;max-width:100%;font-size:clamp(6px,.8vw,10px);font-style:normal;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cx-sub-hp{display:block;width:90%;height:3px;background:#ffffff33;}
+.cx-sub-hp b{display:block;height:100%;background:#79d5ff;transition:width .25s ease;}
+.cx-sub.is-down{filter:grayscale(1) brightness(.5);}
+.cx-has-subs .cx-lane-target .cx-art{right:clamp(47px,9vw,105px);left:6%;}
+.cx-has-subs .cx-lane-target .cx-plate{right:clamp(50px,9vw,110px);}
+.cx-arrow{position:absolute;z-index:12;left:50%;top:54%;display:grid;place-items:center;width:clamp(42px,6vw,68px);height:clamp(42px,6vw,68px);border:2px solid rgba(255,255,255,.9);border-radius:50%;background:linear-gradient(145deg,#ffbc66,#d94e2d);box-shadow:0 0 0 7px #ffffff18,0 8px 26px #000b;color:#fff;transform:translate(-50%,-50%);}
+.cx-arrow i{position:absolute;width:12px;height:3px;background:#fff;transform:translateX(-2px);}
+.cx-arrow i:nth-child(2){transform:translate(3px,-5px) rotate(35deg);width:8px;}
+.cx-arrow i:nth-child(3){transform:translate(3px,5px) rotate(-35deg);width:8px;}
+.cx-arrow.go{animation:cxArrowGo .42s ease-in-out;}
+@keyframes cxArrowGo{50%{transform:translate(-50%,-50%) scale(1.22);filter:brightness(1.7);box-shadow:0 0 35px #fff,0 0 55px #ff9e46;}}
+.cx-solo .cx-lane-target{opacity:0;}
+.cx-solo .cx-lane-actor{width:100%;clip-path:none;}
+.cx-solo .cx-lane-actor .cx-art{left:23%;right:23%;}
+.cx-solo .cx-lane-actor .cx-plate{left:30%;right:30%;text-align:center;}
+.cx-head{position:absolute;z-index:20;left:28%;right:28%;top:8%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 18px;color:#17283b;text-align:center;background:linear-gradient(120deg,#fff,#dcecf8);border:2px solid #fff;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);filter:drop-shadow(0 8px 20px #0009);}
+.cx-cat{font-size:clamp(8px,1vw,12px);font-weight:1000;letter-spacing:.18em;color:#287ca9;}
+.cx-name{font-size:clamp(15px,2.5vw,28px);line-height:1.2;font-weight:1000;overflow-wrap:anywhere;}
+.cx-head .swap{animation:cxSwap .3s ease both;}
+@keyframes cxSwap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cx-combo{position:absolute;z-index:24;left:50%;top:25%;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;transform:translate(-50%,-8px) scale(.8);color:#fff;text-shadow:0 3px 10px #000;pointer-events:none;}
+.cx-combo.is-on{opacity:1;}
+.cx-combo b{font-size:clamp(20px,4vw,42px);font-weight:1000;font-style:italic;color:#ffe08d;-webkit-text-stroke:1px #7d381b;}
+.cx-combo small{font-size:clamp(9px,1.2vw,13px);font-weight:900;}
+.cx-combo.pop{animation:cxComboPop .38s cubic-bezier(.15,.8,.25,1.3);}
+@keyframes cxComboPop{50%{transform:translate(-50%,-8px) scale(1.18)}}
+.cx-foot{position:absolute;z-index:25;left:9%;right:9%;bottom:calc(1.6% + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:7px 10px;background:rgba(4,13,27,.86);border-top:1px solid #ffffff80;border-bottom:1px solid #ffffff55;color:#fff;font-size:clamp(8px,.95vw,12px);text-shadow:0 2px 5px #000;}
+.cx-foot b{font-size:clamp(10px,1.25vw,15px);font-weight:1000;}
+.cx-foot b.a{color:#ffc27c;}.cx-foot b.t{color:#91d9ff;}
+.cx-f-team{font-size:8px;font-style:normal;color:#c7d3e2;}
+.cx-f-chip{padding:2px 5px;font-size:8px;font-weight:1000;color:#182638;background:#ffbd73;}
+.cx-f-chip.t{background:#8bd5ff;}
+.cx-f-arrow{color:#fff;font-size:15px;font-weight:1000;}
+.cx-foot small{color:#bfe7ff;font-size:9px;}
+.cx-fx{position:absolute;z-index:40;inset:0;overflow:hidden;pointer-events:none;}
+.fxw{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;}
+.fx-ring,.fx-flash,.fx-blast,.fx-slash,.fx-spark,.fx-mote,.fx-debris,.fx-muzzle,.fx-bullet,.fx-streak,.fx-lock,.fx-shield{position:absolute;left:50%;top:50%;display:block;pointer-events:none;}
+.fx-ring{width:var(--s);height:var(--s);border:var(--bw) solid var(--c);border-radius:50%;box-shadow:0 0 13px var(--c),inset 0 0 12px var(--c);transform:translate(-50%,-50%) scale(.15);opacity:0;animation:fxRing var(--d,.55s) ease-out var(--dl,0s) both;}
+@keyframes fxRing{15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+.fx-flash{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),var(--c) 24%,transparent 72%);mix-blend-mode:screen;transform:translate(-50%,-50%) scale(.2);opacity:0;animation:fxFlash var(--d,.4s) ease-out var(--dl,0s) both;}
+@keyframes fxFlash{20%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+.fx-blast{width:var(--s);height:var(--s);border-radius:50%;border:5px solid #fff4d8;background:radial-gradient(circle,transparent 20%,rgba(255,174,71,.5) 22%,transparent 64%);transform:translate(-50%,-50%) scale(.2);animation:fxBlast .62s ease-out both;}
+@keyframes fxBlast{to{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.fx-slash{width:var(--len);height:5px;border-radius:99px;background:linear-gradient(90deg,transparent,#fff,var(--c),transparent);transform:translate(-50%,-50%) rotate(var(--a)) scaleX(.05);box-shadow:0 0 12px var(--c);animation:fxSlash .34s ease-out var(--dl,0s) both;}
+@keyframes fxSlash{35%{opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--a)) scaleX(1);opacity:0}}
+.fx-spark{width:var(--len);height:var(--th);border-radius:9px;background:linear-gradient(90deg,transparent,var(--c),#fff);transform:rotate(var(--a)) translateX(var(--r0));transform-origin:0 50%;animation:fxSpark var(--d,.5s) ease-out var(--dl,0s) both;}
+@keyframes fxSpark{to{transform:rotate(var(--a)) translateX(var(--r1));opacity:0}}
+.fx-mote{width:var(--sz);height:var(--sz);border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 55%,transparent 75%);transform:translate(-50%,-50%);animation:fxMote var(--d,1s) ease-out var(--dl,0s) both;}
+@keyframes fxMote{to{transform:translate(calc(-50% + var(--dx)), -90px) scale(.2);opacity:0}}
+.fx-debris{width:var(--sz);height:var(--sz);background:var(--c);clip-path:polygon(50% 0,100% 40%,65% 100%,0 70%);transform:translate(-50%,-50%);animation:fxDebris var(--d,.7s) ease-out both;}
+@keyframes fxDebris{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(240deg) scale(.2);opacity:0}}
+.fx-muzzle{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff 0 8%,var(--c) 18%,transparent 68%);animation:fxFlash .35s ease-out both;}
+.fx-bullet{width:var(--len);height:var(--th);border-radius:100%;background:linear-gradient(90deg,#fff,var(--c));box-shadow:0 0 12px var(--c);transform:translate(0,-50%);animation:fxBullet var(--d,.2s) linear both;}
+@keyframes fxBullet{to{transform:translate(var(--dist),-50%);opacity:0}}
+.fx-streak{width:var(--len);height:2px;top:calc(50% + var(--oy));transform:translateY(-50%);background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0));animation:fxStreak var(--d,.3s) ease-out var(--dl,0s) both;}
+@keyframes fxStreak{to{transform:translate(var(--dist),-50%);opacity:0}}
+.fx-lock{width:var(--s);height:var(--s);border:2px dashed var(--c);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);transform:translate(-50%,-50%) rotate(0) scale(.4);animation:fxLock .6s ease-out both;}
+@keyframes fxLock{to{transform:translate(-50%,-50%) rotate(90deg) scale(1.2);opacity:0}}
+.fx-shield{width:var(--s);height:var(--s);border:5px solid var(--c);border-radius:45% 45% 52% 52%;clip-path:polygon(50% 0,95% 20%,84% 73%,50% 100%,16% 73%,5% 20%);box-shadow:0 0 18px var(--c);transform:translate(-50%,-50%) scale(.5);animation:fxShield .8s ease-out both;}
+@keyframes fxShield{to{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
+.fx-pop{display:block;white-space:nowrap;font-size:var(--fs);font-weight:1000;font-style:italic;color:#fff;-webkit-text-stroke:var(--sw) #17283d;paint-order:stroke fill;text-shadow:0 4px 12px #000;transform:translate(-50%,-50%) scale(.65);animation:fxPop var(--d,.95s) cubic-bezier(.15,.8,.25,1.15) both;}
+.fx-pop.good{color:#a8ffe0}.fx-pop.barrier{color:#9de4ff}.fx-pop.down{color:#ffd4ff}.fx-pop.actor{color:#ffc37b;}
+@keyframes fxPop{20%{opacity:1;transform:translate(-50%,-70%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-155%) scale(.95)}}
+.cx-screenflash{position:absolute;inset:0;background:var(--c);opacity:0;mix-blend-mode:screen;animation:cxScreenFlash .55s ease-out both;}
+@keyframes cxScreenFlash{12%{opacity:var(--o)}100%{opacity:0}}
+.cx-ribbon{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) skewX(-12deg);padding:10px 30px;border:1px solid #fff;background:linear-gradient(100deg,#193454,#eef9ff,#193454);color:#162b43;font-size:clamp(14px,2.4vw,25px);font-weight:1000;white-space:nowrap;box-shadow:0 8px 30px #0009;animation:cxRibbon .95s ease-out both;}
+@keyframes cxRibbon{0%{opacity:0;transform:translate(-50%,-50%) skewX(-12deg) scaleX(.4)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) skewX(-12deg) scaleX(1.05)}}
+.cx-sub.is-hit{animation:cxSubHit .28s ease-out;}
+@keyframes cxSubHit{35%{background:rgba(116,207,255,.95);filter:brightness(1.8);transform:scale(1.04)}100%{background:rgba(8,24,43,.9);filter:none;transform:scale(1)}}
+.cx-stage.shake-1{animation:cxShake1 .18s ease-out}.cx-stage.shake-2{animation:cxShake2 .24s ease-out}.cx-stage.shake-3{animation:cxShake3 .32s ease-out}
+@keyframes cxShake1{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes cxShake2{20%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
+@keyframes cxShake3{15%{transform:translate(-7px,3px)}35%{transform:translate(7px,-3px)}55%{transform:translate(-5px,2px)}75%{transform:translate(4px,-1px)}}
+.cx-person img.a-windup{animation:cxWindup .45s ease-out}.cx-person img.a-lunge{animation:cxLunge .28s ease-out}.cx-person img.a-kick{animation:cxKick .3s ease-out}.cx-person img.a-recoil{animation:cxRecoil .32s ease-out}.cx-person img.a-dodge{animation:cxDodge .38s ease-out}
+@keyframes cxWindup{50%{transform:translateX(-7px) scale(.97);filter:brightness(1.35) drop-shadow(0 0 16px #ffd08c)}}
+@keyframes cxLunge{50%{transform:translateX(16px) scale(1.04)}}@keyframes cxKick{50%{transform:translateX(10px) rotate(-1deg)}}
+@keyframes cxRecoil{30%{transform:translateX(12px) rotate(1deg);filter:brightness(1.8)}}@keyframes cxDodge{50%{transform:translateX(22px) rotate(2deg);filter:brightness(1.4)}}
 @media(max-width:760px){
- body.battle-active .cinematic-person{width:45%;}
- body.battle-active .cinematic-target-zone{width:45%;}
- body.battle-active .cinematic-heading{left:29%;right:29%;top:18%;padding:8px 10px;min-height:54px;}
- body.battle-active .cinematic-heading strong{font-size:clamp(12px,3.5vw,17px);}
- body.battle-active .cinematic-portrait{inset:12% 0 5%;height:83%;}
- body.battle-active .cinematic-person>strong{bottom:calc(8% + env(safe-area-inset-bottom));font-size:9px;padding:5px 4px;}
- body.battle-active .cinematic-sub-targets{right:0;top:34%;bottom:25%;width:clamp(38px,11vw,58px);gap:4px;}
- body.battle-active .cinematic-sub-target{padding:2px;}
- body.battle-active .cinematic-sub-target span{font-size:5px;}
- body.battle-active .cinematic-caption{left:8%;right:8%;bottom:calc(2% + env(safe-area-inset-bottom));gap:2px 5px;font-size:7px;}
- body.battle-active .cinematic-caption b{font-size:8px;}
- body.battle-active .cinematic-arrow{width:28px;height:28px;font-size:13px;}
- body.battle-active .cinematic-duel.solo .cinematic-actor{width:72%;}
+ .cx-head{left:23%;right:23%;top:7%;padding:8px 10px;}
+ .cx-name{font-size:clamp(13px,3.4vw,20px)}
+ .cx-art{inset:10% 1% 10%;}
+ .cx-lane-actor .cx-art{right:7%;}.cx-lane-target .cx-art{left:7%;}
+ .cx-plate{left:3%;right:8%;bottom:calc(6% + env(safe-area-inset-bottom));padding:5px 6px;}
+ .cx-lane-target .cx-plate{left:8%;right:3%;}
+ .cx-pname{font-size:clamp(10px,2.8vw,15px)}
+ .cx-role,.cx-team{font-size:7px}.cx-hp-num,.cx-shield{font-size:7px}
+ .cx-subs{right:1%;top:29%;bottom:26%;width:clamp(37px,10vw,58px);gap:3px;}
+ .cx-sub{padding:1px}.cx-sub em{font-size:6px}.cx-sub-tag{font-size:6px}
+ .cx-has-subs .cx-lane-target .cx-art{right:clamp(38px,10vw,60px);left:3%;}
+ .cx-has-subs .cx-lane-target .cx-plate{right:clamp(40px,10vw,62px);}
+ .cx-foot{left:3%;right:3%;bottom:calc(1% + env(safe-area-inset-bottom));gap:3px 5px;padding:5px;font-size:7px;}
+ .cx-foot b{font-size:9px}.cx-f-team,.cx-f-chip{font-size:6px}
+ .cx-combo{top:22%}.cx-channel{width:clamp(52px,13vw,90px)}
+ .cx-arrow{width:30px;height:30px}
+ .cx-solo .cx-lane-actor .cx-art{left:15%;right:15%;}
+ .cx-solo .cx-lane-actor .cx-plate{left:20%;right:20%;}
 }
-@media(max-width:390px){body.battle-active .cinematic-heading{left:27%;right:27%;top:20%;}body.battle-active .cinematic-sub-targets{width:36px;}}
-@media(prefers-reduced-motion:reduce){body.battle-active .battle-action-cinematic,body.battle-active .battle-action-cinematic *{animation:none!important;}}
+@media(max-width:390px){.cx-head{left:21%;right:21%;}.cx-cat{font-size:7px}.cx-name{font-size:12px}.cx-plate{bottom:calc(7% + env(safe-area-inset-bottom));}.cx-foot{line-height:1.2}}
+@media(prefers-reduced-motion:reduce){body.battle-active .battle-action-cinematic,body.battle-active .battle-action-cinematic *,body.battle-active .battle-action-cinematic *:before,body.battle-active .battle-action-cinematic *:after{animation:none!important;transition:none!important}}
 
 </style>
 </head>
@@ -1446,7 +1545,7 @@ function reserveForSkill(unit,skill){const r=getVirtualResources(unit),c=skill.c
 function tagAllowed(unit,skill){const isActor=unit.selectedThisTurn;const tags=skill.tags||[];if(tags.includes("行動")&&!isActor)return false;if(tags.includes("支援")&&isActor)return false;return true;}
 function getAvailableSkills(unit){return student(unit).skills.filter(s=>tagAllowed(unit,s)&&reserveForSkill(unit,s)!==null&&(!(s.tags||[]).some(t=>t==="Atk"||t==="Def")||!unit.queue.some(q=>q.tags?.some(t=>t==="Atk"||t==="Def")))&&(!(s.maxUses>0)||unit.queue.filter(q=>q.skillId===s.id).length<s.maxUses));}
 function pushLog(text,kind=""){const b=app.battle;if(!b)return;b.log.push({text,kind});if(b.log.length>130)b.log=b.log.slice(-130);}
-function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory=""}){
+function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory="",amount=0,hitIndex=null,hitTotal=null,down=false,attr=null}){
   const b=app.battle;if(!b)return;
   const snapshot={};for(const u of b.units)snapshot[u.uid]={hp:u.hp,barrier:u.barrier,mystery:u.mystery,ammo:u.ammo};
   b.visualEvents??=[];
@@ -1457,7 +1556,8 @@ function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理
   const mainTargetUid=cinematicMainTargetUid??(inheritsCinematic?context.mainTargetUid:(target?.uid||null));
   const actionName=cinematicActionName||(inheritsCinematic?context.actionName:title);
   const category=cinematicCategory||(inheritsCinematic?context.cinematicCategory:"追撃／自動行動");
-  b.visualEvents.push({actorUid:actor?.uid||null,targetUid:target?.uid||null,kind,title,detail,floatText,floatKind,mark,duration,snapshot,logIndex:b.log.length,
+  b.visualEvents.push({id:uid(),actionId:context?.actionId||null,cinematicActorUid:context?.actorUid||actor?.uid||null,actorUid:actor?.uid||null,targetUid:target?.uid||null,kind,title,detail,floatText,floatKind,mark,duration,snapshot,logIndex:b.log.length,
+    amount,hitIndex,hitTotal,down:!!down,attr:attr||context?.attr||null,cinematicIsAttack:!!context?.isAttack,
     showCinematic,cinematicTargetUids:[...new Set(targetUids||[])],cinematicMainTargetUid:mainTargetUid,cinematicActionName:actionName,cinematicCategory:category});
 }
 const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -1473,11 +1573,14 @@ async function playVisualEvents(){
     renderBattle();
     if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualCue",visual:ev,progress:b.visualProgress,actionTimeline:clone(b.actionTimeline||[])});
     const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);
-    const duration=Math.max(260,Math.min(2600,(ev.duration||260)*speed*1.9));
+    const duration=cueHoldMs(ev,speed);
     await wait(duration);
   }
   for(const item of b.actionTimeline||[])if(item.status==="triggered")item.status="done";
-  b.skipVisuals=false;b.visual=null;b.visualProgress=null;b.visibleLogCount=b.log.length;const cinematicHost=$("#battleActionCinematic");if(cinematicHost){cinematicHost.hidden=true;cinematicHost.dataset.signature="";cinematicHost.classList.remove("is-continuous");}renderBattle();
+  const visualsWereSkipped=!!b.skipVisuals;
+  b.skipVisuals=false;b.visual=null;b.visualProgress=null;b.visibleLogCount=b.log.length;
+  if(visualsWereSkipped&&typeof cxHide==="function")cxHide(true);
+  renderBattle();
   if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualEnd",actionTimeline:clone(b.actionTimeline||[])});
 }
 function makeApi(){return {
@@ -1507,7 +1610,7 @@ function performAttack(attacker,mainTarget,spec){
   const subTargets=(spec.subTargets||[]).filter(t=>t&&t.hp>0&&t.uid!==mainTarget.uid);
   const targets=[{unit:mainTarget,main:true},...subTargets.map(unit=>({unit,main:false}))];
   const b=app.battle;const previousCinematicContext=b?.actionCinematicContext||null;
-  if(b)b.actionCinematicContext={actorUid:attacker.uid,targetUids:targets.map(entry=>entry.unit.uid),mainTargetUid:mainTarget.uid,actionName:skillName,cinematicCategory:previousCinematicContext?.cinematicCategory||"追撃／自動行動"};
+  if(b)b.actionCinematicContext={actorUid:attacker.uid,targetUids:targets.map(entry=>entry.unit.uid),mainTargetUid:mainTarget.uid,actionName:skillName,cinematicCategory:previousCinematicContext?.cinematicCategory||"追撃／自動行動",actionId:previousCinematicContext?.actionId||uid(),attr,isAttack:true};
   const restoreCinematic=()=>{if(b)b.actionCinematicContext=previousCinematicContext;};
   pushLog(`${attacker.name}「${skillName}」攻撃準備。`,"phase");
   queueVisualCue({actor:attacker,target:mainTarget,kind:"windup",title:"攻撃準備",detail:`${attacker.name} → ${mainTarget.name} ／ ${skillName}`,mark:"準",duration:250});
@@ -1538,9 +1641,9 @@ function performAttack(attacker,mainTarget,spec){
       pushLog(`攻撃的中：${target.name}に${amount}（${attrName(attr)}）。${res.barrierLoss?`バリア-${res.barrierLoss}。`:""}${res.hpLoss?`体力-${res.hpLoss}。`:""}`,"hit");
       const floatText=res.barrierLoss?`バリア -${res.barrierLoss}`:`-${res.hpLoss||amount}`;
       const floatKind=res.barrierLoss&&!res.hpLoss?"barrier":"";
-      queueVisualCue({actor:attacker,target,kind:"hit",title:"攻撃的中",detail:`${target.name} ／ ${attrName(attr)} ${amount}${res.barrierLoss?`・バリア -${res.barrierLoss}`:""}${res.hpLoss?`・HP -${res.hpLoss}`:""}${hits.length>1?` ／ ${hitIndex+1}撃目`:""}`,mark:"命",floatText,floatKind,duration:hits.length>1?190:360});
+      queueVisualCue({actor:attacker,target,kind:"hit",title:"攻撃的中",detail:`${target.name} ／ ${attrName(attr)} ${amount}${res.barrierLoss?`・バリア -${res.barrierLoss}`:""}${res.hpLoss?`・HP -${res.hpLoss}`:""}${hits.length>1?` ／ ${hitIndex+1}撃目`:""}`,mark:"命",floatText,floatKind,duration:hits.length>1?190:360,amount,hitIndex:hitIndex+1,hitTotal:hits.length,down:false,attr});
       dispatchHook("attackHit",{attacker,target,attribute:attr,api,skill:skillName,triggeredByPassive:!!spec.triggeredByPassive});
-      if(target.hp<=0){pushLog(`${target.name}は戦闘不能。`,`hit`);queueVisualCue({actor:attacker,target,kind:"hit",title:"戦闘不能",detail:`${target.name}が戦闘不能。`,mark:"DOWN",floatText:"DOWN",duration:420});}
+      if(target.hp<=0){pushLog(`${target.name}は戦闘不能。`,`hit`);queueVisualCue({actor:attacker,target,kind:"hit",title:"戦闘不能",detail:`${target.name}が戦闘不能。`,mark:"DOWN",floatText:"DOWN",duration:420,amount:0,hitIndex:hits.length,hitTotal:hits.length,down:true,attr});}
     }
     if(hpDamageTotal===0){dispatchHook("noHpDamage",{unit:target,api});}
   }
@@ -1552,7 +1655,7 @@ function attrName(a){return ({explosion:"爆発",pierce:"貫通",mystic:"神秘"
 function dispatchHook(name,ctx){const fn=CONTENT_HOOKS[name];if(fn)fn(ctx);}
 function executeQueuedSkill(unit,q){if(unit.hp<=0)return;const skill=student(unit).skills.find(s=>s.id===q.skillId);if(!skill)return;const api=makeApi();const target=findUnit(q.targetUid);const b=app.battle;
   const previousCinematicContext=b.actionCinematicContext||null;
-  b.actionCinematicContext={actorUid:unit.uid,targetUids:target&&target.uid!==unit.uid?[target.uid]:[],mainTargetUid:target&&target.uid!==unit.uid?target.uid:null,actionName:skill.name,cinematicCategory:skill.shooting?"射撃":"スキル"};
+  b.actionCinematicContext={actorUid:unit.uid,targetUids:target&&target.uid!==unit.uid?[target.uid]:[],mainTargetUid:target&&target.uid!==unit.uid?target.uid:null,actionName:skill.name,cinematicCategory:skill.shooting?"射撃":"スキル",actionId:uid(),attr:null,isAttack:!!skill.shooting};
   pushLog(`${unit.name}の行動開始。` ,"phase");
   queueVisualCue({actor:unit,target,kind:"actor",title:"行動開始",detail:`${unit.name}「${skill.name}」を使用。`,mark:"行",duration:210});
   try{
@@ -1824,10 +1927,12 @@ function makeEnemyTeam(type){const fronts=type==="basic"?4:4,backs=type==="basic
 function makePlayerTeam(){return [...app.party.front.map((id,i)=>newUnit(id,"front",0,i)),...app.party.back.map((id,i)=>newUnit(id,"back",0,i))];}
 function makePeerTeam(){const p=app.network.opponentParty;return [...p.front.map((id,i)=>newUnit(id,"front",1,i)),...p.back.map((id,i)=>newUnit(id,"back",1,i))];}
 function beginNetworkBattle(){if(app.network.role!=="host"||!app.network.peerConnected||!app.network.opponentParty)return;if(app.party.front.length!==4||app.party.back.length!==(app.battleType==="basic"?2:4))return;
+  if(typeof cxResetNow==="function")cxResetNow();
   app.network.mode="p2p";app.network.localSide=0;app.network.lastRewardBattleId=null;
   app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makePlayerTeam(),...makePeerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,waitingRemote:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
   app.screen="battle";setBattlePane("command");document.body.classList.add("battle-active");$("#homeScreen").style.display="none";$("#battleScreen").style.display="block";pushLog("P2P戦闘開始。ホストが戦闘進行を管理します。","phase");pushLog("ターン開始 → 行動指示 → 指揮フェイズ → 指揮 → 行動開始 → 行動終了 → ターン終了。","muted");startTurn();sendNetworkMessage({type:"battleStart",battle:clone(app.battle),mode:app.mode,battleType:app.battleType});window.scrollTo({top:0,behavior:"smooth"});}
 function beginBattle(){if(app.party.front.length!==4||app.party.back.length!==(app.battleType==="basic"?2:4))return;
+  if(typeof cxResetNow==="function")cxResetNow();
   app.network.mode="cpu";app.network.localSide=0;
   app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makeEnemyTeam(app.battleType),...makePlayerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
   app.screen="battle";setBattlePane("command");document.body.classList.add("battle-active");$("#homeScreen").style.display="none";$("#battleScreen").style.display="block";
@@ -1867,37 +1972,360 @@ function renderBattle(){const b=app.battle;if(!b)return;renderTurnTimeline();con
   const visibleLogCount=b.visibleLogCount===undefined?b.log.length:b.visibleLogCount;
   $("#battleLog").innerHTML=b.log.slice(Math.max(0,visibleLogCount-42),visibleLogCount).map(x=>`<div class="log-line ${x.kind||""}">${escapeHtml(x.text)}</div>`).join("");$("#battleLog").scrollTop=$("#battleLog").scrollHeight;
   renderCommandArea();}
+/* =====================================================================
+   CUT-IN ENGINE（スキル演出）
+   ・左＝攻撃側(暖色) / 右＝対象(寒色)。立ち絵は別レーンに分離され、互いに重ならない。
+   ・オーバーレイは行動が続く限り作り直さない。連続攻撃中は差分更新のみ（消滅・再出現なし）。
+     次の演出が猶予時間内に来る限り閉じず、人物が変わる時もレーン内で入れ替えるだけ。
+   ・演出の長さ・色は下の CUT_IN で調整できる（数値は標準速度でのミリ秒。演出速度の設定が掛かる）。
+   ===================================================================== */
+const CUT_IN={
+  hold:{actor:520,windup:640,attack:560,match:900,"match-lose":1000,evade:860,good:780,phase:560,end:340,
+        hitSingle:820,hitMulti:440,hitMultiLast:760,down:1050,other:560},
+  lingerMs:520,   // 最後の演出のあと、次の演出が来なければ閉じ始めるまでの猶予（＋ 340ms×速度）
+  fadeMs:420,     // 閉じるフェードの長さ
+  leaveMs:360,    // 人物入れ替え時、退場側を残す時間
+  attr:{explosion:{c:"#ffa63d",c2:"#fff1c4"},pierce:{c:"#8fe6ff",c2:"#ffffff"},mystic:{c:"#c9a3ff",c2:"#fff0ff"}}
+};
+/* 1演出ぶんの表示時間。カットイン対象の演出は種類別に長く、それ以外は従来値を延長して使う。 */
+function cueHoldMs(ev,speed){
+  const h=CUT_IN.hold;let base;
+  if(ev.showCinematic){
+    if(ev.kind==="hit"){
+      if(ev.down)base=h.down;
+      else if(ev.hitTotal>1)base=ev.hitIndex>=ev.hitTotal?h.hitMultiLast:h.hitMulti;
+      else base=h.hitSingle;
+    }else base=h[ev.kind]??h.other;
+    base=Math.max(base,(ev.duration||0)*1.7);
+  }else base=(ev.duration||260)*1.7;
+  return clamp(base*speed,220,4200);
+}
+
+const CX={host:null,stage:null,fx:null,laneA:null,laneT:null,visible:false,hideTimer:null,leaveTimer:null,introTimer:null,
+  lastCueId:null,actorUid:null,mainUid:null,subKey:"",footKey:"",name:"",cat:"",actionId:null,attack:false,
+  combo:0,comboDamage:0,comboActionId:null,attr:"explosion"};
+const cxSpeed=()=>Number($("#animationSpeed")?.value||app.animationSpeed||1)||1;
+const cxRand=(a,b)=>a+Math.random()*(b-a);
+const cxLater=(fn,ms)=>setTimeout(()=>{if(CX.visible&&CX.stage)fn();},ms);
+function cxRestart(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+
+/* ---------- 骨組み（1回だけ作り、以後は更新のみ） ---------- */
+function cxBuild(){
+  CX.host.innerHTML=`<div class="cx-bg"></div><div class="cx-stage">
+    <div class="cx-channel"></div>
+    <section class="cx-lane cx-lane-actor" data-role="actor"><div class="cx-panel"></div><div class="cx-edge"></div><div class="cx-slot"></div><div class="cx-tint"></div></section>
+    <section class="cx-lane cx-lane-target" data-role="target"><div class="cx-panel"></div><div class="cx-edge"></div><div class="cx-slot"></div><div class="cx-subs"></div><div class="cx-tint"></div></section>
+    <div class="cx-arrow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <header class="cx-head"><span class="cx-cat"></span><strong class="cx-name"></strong></header>
+    <div class="cx-combo"><b></b><small></small></div>
+    <footer class="cx-foot"></footer>
+    <div class="cx-fx"></div></div>`;
+  CX.stage=CX.host.querySelector(".cx-stage");CX.fx=CX.host.querySelector(".cx-fx");
+  CX.laneA=CX.host.querySelector(".cx-lane-actor");CX.laneT=CX.host.querySelector(".cx-lane-target");
+}
+function cxClear(){
+  if(CX.host)CX.host.innerHTML="";
+  Object.assign(CX,{stage:null,fx:null,laneA:null,laneT:null,lastCueId:null,actorUid:null,mainUid:null,subKey:"",footKey:"",name:"",cat:"",
+    actionId:null,attack:false,combo:0,comboDamage:0,comboActionId:null});
+}
+function cxShow(){
+  const host=CX.host;if(!CX.stage)cxBuild();
+  clearTimeout(CX.leaveTimer);
+  host.hidden=false;host.setAttribute("aria-hidden","false");
+  host.classList.add("cx-intro");host.classList.remove("cx-on");void host.offsetWidth;host.classList.add("cx-on");
+  clearTimeout(CX.introTimer);CX.introTimer=setTimeout(()=>host.classList.remove("cx-intro"),700*cxSpeed());
+  CX.visible=true;
+}
+function cxCancelHide(){if(CX.hideTimer){clearTimeout(CX.hideTimer);CX.hideTimer=null;}}
+function cxRequestHide(){
+  if(!CX.visible||CX.hideTimer)return;
+  CX.hideTimer=setTimeout(()=>{CX.hideTimer=null;cxHide(false);},CUT_IN.lingerMs+340*cxSpeed());
+}
+function cxHide(immediate){
+  const host=CX.host;if(!host||!CX.visible)return;
+  cxCancelHide();CX.visible=false;host.classList.remove("cx-on");
+  clearTimeout(CX.leaveTimer);
+  CX.leaveTimer=setTimeout(()=>{if(CX.visible)return;host.hidden=true;host.setAttribute("aria-hidden","true");cxClear();},immediate?60:CUT_IN.fadeMs*cxSpeed());
+}
+function cxResetNow(){ // 戦闘開始・撤退時：状態を完全に初期化
+  const host=document.getElementById("battleActionCinematic");if(!host)return;
+  CX.host=host;cxCancelHide();clearTimeout(CX.leaveTimer);clearTimeout(CX.introTimer);
+  CX.visible=false;host.hidden=true;host.setAttribute("aria-hidden","true");host.classList.remove("cx-on","cx-intro","cx-solo","cx-has-subs");cxClear();
+}
+
+/* ---------- 人物（立ち絵＋ネームプレート） ---------- */
+function cxRoleLabel(role,attack){return role==="actor"?(attack?"⚔ 攻撃側":"✦ 発動者"):(attack?"◎ 対象":"◎ 効果対象");}
+function cxTeamLabel(unit){return `${unit.side===localSide()?"味方":"相手"}・${unit.role==="front"?"前衛":"後衛"}`;}
+function cxPlateHtml(unit){
+  return `<div class="cx-plate"><div class="cx-tags"><span class="cx-role"></span><span class="cx-team">${cxTeamLabel(unit)}</span></div>
+    <strong class="cx-pname">${escapeHtml(unit.name)}</strong>
+    <div class="cx-hp"><span class="cx-hp-num"></span><span class="cx-hp-bar"><i class="cx-hp-trail"></i><i class="cx-hp-fill"></i></span><span class="cx-shield"></span></div></div>`;
+}
+function cxEnsurePerson(role,unit){
+  const lane=role==="actor"?CX.laneA:CX.laneT,slot=lane.querySelector(".cx-slot");
+  const cur=slot.querySelector(".cx-person:not(.is-leave)");
+  if(cur&&cur.dataset.uid===unit.uid)return cur;
+  if(cur){cur.classList.add("is-leave");setTimeout(()=>cur.remove(),CUT_IN.leaveMs*cxSpeed());}
+  const el=document.createElement("div");el.className="cx-person is-enter";el.dataset.uid=unit.uid;
+  el.innerHTML=`<div class="cx-art"><img src="${studentSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"></div>${cxPlateHtml(unit)}`;
+  slot.appendChild(el);
+  const done=()=>el.classList.remove("is-enter");
+  el.querySelector("img").addEventListener("animationend",done,{once:true});setTimeout(done,700*cxSpeed());
+  return el;
+}
+function cxVitals(el,unit,snap){
+  const hp=Math.max(0,snap.hp),pct=Math.max(0,Math.min(100,100*hp/unit.maxHp));
+  el.querySelector(".cx-hp-num").textContent=`HP ${hp}/${unit.maxHp}`;
+  el.querySelector(".cx-hp-fill").style.width=pct+"%";el.querySelector(".cx-hp-trail").style.width=pct+"%";
+  el.querySelector(".cx-shield").textContent=snap.barrier>0?`盾 ${snap.barrier}`:"";
+}
+function cxSyncSubs(subs){
+  CX.host.classList.toggle("cx-has-subs",subs.length>0);
+  const key=subs.map(u=>u.uid).join(",");if(key===CX.subKey)return;CX.subKey=key;
+  CX.laneT.querySelector(".cx-subs").innerHTML=subs.map(u=>`<div class="cx-sub" data-uid="${u.uid}"><img src="${studentSprite(u.studentId)}" alt=""><span class="cx-sub-tag">SUB</span><em>${escapeHtml(u.name)}</em><i class="cx-sub-hp"><b></b></i></div>`).join("");
+}
+function cxFootHtml(actor,main,subs,atk){
+  const team=u=>`<em class="cx-f-team">${u.side===localSide()?"味方":"相手"}</em>`;
+  if(!main)return `<span class="cx-f-chip a">発動者</span>${team(actor)}<b class="a">${escapeHtml(actor.name)}</b><small>対象を指定しないスキル</small>`;
+  return `<span class="cx-f-chip a">${atk?"攻撃側":"発動者"}</span>${team(actor)}<b class="a">${escapeHtml(actor.name)}</b><span class="cx-f-arrow">▶</span><span class="cx-f-chip t">${atk?"対象":"効果対象"}</span>${team(main)}<b class="t">${escapeHtml(main.name)}</b>${subs.length?`<small>＋サブ ${subs.length}人</small>`:""}`;
+}
+
+/* ---------- 差分更新：レイアウト・テキスト・HP ---------- */
+function cxApply(cue,actor,main,subs){
+  const host=CX.host,snap=cue.snapshot||{};
+  const atk=!!(cue.attr||cue.cinematicIsAttack);
+  if(cue.actionId&&cue.actionId!==CX.actionId){CX.actionId=cue.actionId;CX.attack=atk;}else if(atk)CX.attack=true;
+  host.classList.toggle("cx-solo",!main);
+  const sn=u=>snap[u.uid]||u;
+  const downNow=s=>s.hp<=0&&(cue.down||cue.kind!=="hit");
+  const a=cxEnsurePerson("actor",actor);CX.actorUid=actor.uid;
+  cxVitals(a,actor,sn(actor));a.querySelector(".cx-role").textContent=cxRoleLabel("actor",CX.attack);a.classList.toggle("is-down",downNow(sn(actor)));
+  if(main){
+    const t=cxEnsurePerson("target",main);CX.mainUid=main.uid;
+    cxVitals(t,main,sn(main));t.querySelector(".cx-role").textContent=cxRoleLabel("target",CX.attack);t.classList.toggle("is-down",downNow(sn(main)));
+  }
+  cxSyncSubs(subs);
+  for(const u of subs){
+    const s=sn(u),chip=CX.laneT.querySelector(`.cx-sub[data-uid="${u.uid}"]`);if(!chip)continue;
+    chip.querySelector(".cx-sub-hp b").style.width=Math.max(0,100*s.hp/u.maxHp)+"%";chip.classList.toggle("is-down",downNow(s));
+  }
+  const head=host.querySelector(".cx-name"),cat=host.querySelector(".cx-cat");
+  const nameText=cue.cinematicActionName||cue.title||"行動",catText=cue.cinematicCategory||"行動演出";
+  if(nameText!==CX.name){CX.name=nameText;head.textContent=nameText;cxRestart(head,"swap");}
+  if(catText!==CX.cat){CX.cat=catText;cat.textContent=catText;cxRestart(cat,"swap");}
+  const footKey=[actor.uid,main?.uid||"",CX.subKey,CX.attack].join("|");
+  if(footKey!==CX.footKey){CX.footKey=footKey;host.querySelector(".cx-foot").innerHTML=cxFootHtml(actor,main,subs,CX.attack);}
+}
+
+/* ---------- アンカー（FXの位置）と共通FX部品 ---------- */
+function cxAnchor(uid,yRatio=.38){
+  if(!CX.stage||!uid)return null;
+  const st=CX.stage.getBoundingClientRect();
+  let el=CX.stage.querySelector(`.cx-person:not(.is-leave)[data-uid="${uid}"] .cx-art`),yr=yRatio;
+  if(!el){el=CX.stage.querySelector(`.cx-sub[data-uid="${uid}"]`);yr=.5;}
+  if(!el)return null;
+  if(CX.host.classList.contains("cx-solo")&&el.closest(".cx-lane-target"))return null;
+  const r=el.getBoundingClientRect();
+  return {x:r.left+r.width/2-st.left,y:r.top+r.height*yr-st.top,w:r.width,h:r.height,sub:el.classList.contains("cx-sub"),
+    lane:el.closest(".cx-lane")?.dataset.role||"target"};
+}
+const cxK=()=>{const s=CX.stage;if(!s)return 1;return clamp(Math.min(s.clientWidth,s.clientHeight*1.3)/900,.55,1.25);};
+function cxFxAdd(html,x,y,style="",life=1200){
+  if(!CX.fx)return null;
+  const w=document.createElement("div");w.className="fxw";w.style.cssText=`left:${x}px;top:${y}px;${style}`;w.innerHTML=html;CX.fx.appendChild(w);
+  while(CX.fx.childElementCount>56)CX.fx.firstElementChild.remove();
+  setTimeout(()=>w.remove(),life*cxSpeed()+250);return w;
+}
+function cxSparks(x,y,{n=10,color="#ffb347",len=[40,90],r0=10,r1=[90,170],spread=[0,360],dir=0,th=[3,5],d=.5,dl=0}={}){
+  let h="";
+  for(let i=0;i<n;i++)h+=`<i class="fx-spark" style="--a:${cxRand(spread[0],spread[1])+dir}deg;--len:${cxRand(len[0],len[1])}px;--r0:${r0}px;--r1:${cxRand(r1[0],r1[1])}px;--th:${cxRand(th[0],th[1])}px;--c:${color};--d:${d*cxRand(.8,1.2)}s;--dl:${dl}s"></i>`;
+  cxFxAdd(h,x,y,"",d*1000+dl*1000+300);
+}
+function cxRing(x,y,color,size,{bw=5,d=.55,dl=0,cls=""}={}){
+  cxFxAdd(`<i class="fx-ring ${cls}" style="--c:${color};--s:${size}px;--bw:${bw}px;--d:${d}s;--dl:${dl}s"></i>`,x,y,"",d*1000+dl*1000+200);
+}
+function cxPopup(text,x,y,{kind="",fs=44,d=.95}={}){
+  const k=cxK();cxFxAdd(`<span class="fx-pop ${kind}" style="--fs:${Math.round(fs*k)}px;--sw:${Math.max(4,Math.round(fs*k*.17))}px;--d:${d}s">${escapeHtml(text)}</span>`,x,y,"",d*1000+200);
+}
+function cxShake(level){const s=CX.stage;if(!s)return;["shake-1","shake-2","shake-3"].forEach(c=>s.classList.remove(c));void s.offsetWidth;s.classList.add("shake-"+level);}
+function cxScreenFlash(color="#fff",o=.5){if(!CX.fx)return;const e=document.createElement("div");e.className="cx-screenflash";e.style.cssText=`--c:${color};--o:${o}`;CX.fx.appendChild(e);setTimeout(()=>e.remove(),700*cxSpeed());}
+function cxPose(uid,cls){ // 立ち絵のアクション（windup/lunge/kick/recoil/dodge）を切り替える。cls="" で解除
+  const img=CX.stage?.querySelector(`.cx-person:not(.is-leave)[data-uid="${uid}"] .cx-art img`);if(!img)return;
+  ["a-windup","a-lunge","a-kick","a-recoil","a-dodge"].forEach(c=>img.classList.remove(c));
+  if(cls){void img.offsetWidth;img.classList.add(cls);}
+}
+function cxTint(role){const lane=role==="actor"?CX.laneA:CX.laneT;cxRestart(lane?.querySelector(".cx-tint"),"on");}
+function cxHitSub(uid){const chip=CX.laneT?.querySelector(`.cx-sub[data-uid="${uid}"]`);cxRestart(chip,"is-hit");}
+
+/* ---------- 属性別の着弾演出 ---------- */
+function cxImpact(x,y,attr,big){
+  const col=CUT_IN.attr[attr]||CUT_IN.attr.explosion,k=cxK()*(big?1.3:1);
+  if(attr==="pierce"){
+    const a=cxRand(-25,25);
+    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${170*k}px;--d:.3s"></i>
+      <i class="fx-slash" style="--a:${-38+a}deg;--len:${330*k}px;--c:${col.c}"></i>
+      <i class="fx-slash" style="--a:${34+a}deg;--len:${280*k}px;--c:${col.c};--dl:.06s"></i>`,x,y,"",800);
+    cxRing(x,y,col.c,130*k,{bw:3,d:.4});
+    cxSparks(x,y,{n:big?14:8,color:col.c,len:[30,70],r1:[80,170],d:.45});
+  }else if(attr==="mystic"){
+    cxRing(x,y,col.c,150*k,{bw:5,d:.6});cxRing(x,y,col.c2,95*k,{bw:3,d:.5,dl:.08});
+    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${190*k}px;--d:.45s"></i>`,x,y,"",600);
+    let m="";for(let i=0;i<(big?12:7);i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-70,70)*k}px;--sz:${cxRand(7,14)*k}px;--c:${col.c};--d:${cxRand(.7,1.1)}s;--dl:${cxRand(0,.18)}s"></i>`;
+    cxFxAdd(m,x,y+20*k,"",1400);
+    cxSparks(x,y,{n:big?10:6,color:col.c,len:[24,50],r1:[70,140],d:.5});
+  }else{
+    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${220*k}px;--d:.35s"></i><i class="fx-blast" style="--s:${(big?300:200)*k}px"></i>`,x,y,"",800);
+    cxRing(x,y,col.c,190*k,{bw:big?8:5,d:.55});
+    cxSparks(x,y,{n:big?16:10,color:col.c,len:[40,95],r1:[100,200],d:.55});
+    let d="";for(let i=0;i<(big?12:6);i++)d+=`<i class="fx-debris" style="--dx:${cxRand(-150,150)*k}px;--dy:${cxRand(-130,90)*k}px;--sz:${cxRand(5,11)*k}px;--c:${i%2?col.c:col.c2};--d:${cxRand(.5,.85)}s"></i>`;
+    cxFxAdd(d,x,y,"",1000);
+  }
+}
+/* 弾道（発砲→着弾）。攻撃者の位置から対象へ飛ぶ */
+function cxShot(cue,tUid,attr){
+  const aUid=cue.cinematicActorUid||cue.actorUid;
+  const a=cxAnchor(aUid,.32),t=cxAnchor(tUid,.4);if(!a||!t)return;
+  const col=CUT_IN.attr[attr]||CUT_IN.attr.explosion,k=cxK();
+  const dx=t.x-a.x,dy=t.y-a.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+  const sx=a.x+dx*.14,sy=a.y+dy*.14,len=Math.min(240,dist*.38),th=(attr==="pierce"?4:attr==="mystic"?9:11)*k;
+  cxFxAdd(`<i class="fx-muzzle" style="--c:${col.c};--s:${100*k}px"></i>`,sx,sy,"",420);
+  cxSparks(sx,sy,{n:6,color:col.c,dir:ang,spread:[-38,38],len:[26,54],r1:[40,100],d:.28});
+  cxFxAdd(`<i class="fx-bullet" style="--c:${col.c};--len:${len}px;--th:${th}px;--dist:${dist*.8}px;--d:.2s"></i>
+    <i class="fx-streak" style="--len:${dist*.7}px;--oy:${-14*k}px;--dist:${dist*.8}px;--d:.26s"></i>
+    <i class="fx-streak" style="--len:${dist*.5}px;--oy:${16*k}px;--dist:${dist*.8}px;--d:.3s;--dl:.03s"></i>`,sx,sy,`transform:rotate(${ang}deg)`,500);
+  cxRestart(CX.host.querySelector(".cx-arrow"),"go");
+}
+
+/* ---------- 演出の種類別ハンドラ ---------- */
+function cxCombo(cue){
+  if(cue.actionId!==CX.comboActionId){CX.comboActionId=cue.actionId;CX.combo=0;CX.comboDamage=0;}
+  CX.combo++;CX.comboDamage+=cue.amount||0;
+  if(CX.combo<2)return;
+  const el=CX.stage.querySelector(".cx-combo");
+  el.querySelector("b").textContent=`${CX.combo} HIT`;el.querySelector("small").textContent=`合計 ${CX.comboDamage} ダメージ`;
+  el.classList.add("is-on");cxRestart(el,"pop");
+}
+function cxHit(cue,attr){
+  const t=cxSpeed(),tUid=cue.targetUid,multi=cue.hitTotal>1,last=!multi||cue.hitIndex>=cue.hitTotal;
+  cxShot(cue,tUid,attr);
+  if(multi)cxPose(cue.cinematicActorUid||cue.actorUid,"a-kick");
+  cxLater(()=>{
+    const an=cxAnchor(tUid);if(!an)return;
+    cxImpact(an.x,an.y,attr,last);
+    const amount=cue.amount||0,lv=clamp((amount>=45?3:amount>=20?2:1)+(last&&multi?1:0)+(attr==="explosion"&&last?0:0),1,3);
+    cxShake(lv);if(lv>=3||(attr==="explosion"&&last))cxScreenFlash(attr==="explosion"?"#fff3d6":"#eaffff",.42);
+    const k=cxK(),jx=cxRand(-an.w*.14,an.w*.14),jy=-an.h*.05-((cue.hitIndex||0)%3)*22*k;
+    if(cue.floatText)cxPopup(cue.floatText,an.x+jx,an.y+jy,{kind:cue.floatKind||"",fs:last?56:44});
+    cxCombo(cue);
+    if(an.sub)cxHitSub(tUid);else{cxPose(tUid,"a-recoil");cxTint(an.lane);}
+  },175*t);
+}
+function cxDown(cue,attr){
+  const tUid=cue.targetUid,an=cxAnchor(tUid);if(!an)return;
+  CX.stage.querySelector(`.cx-person:not(.is-leave)[data-uid="${tUid}"]`)?.classList.add("is-down");
+  CX.laneT.querySelector(`.cx-sub[data-uid="${tUid}"]`)?.classList.add("is-down");
+  const k=cxK();cxImpact(an.x,an.y,attr,true);cxRing(an.x,an.y,"#b98cff",260*k,{bw:6,d:.8});
+  cxShake(3);cxScreenFlash("#d9c8ff",.35);cxPopup("DOWN",an.x,an.y-an.h*.04,{kind:"down",fs:70,d:1.1});
+}
+function cxEvade(cue,attr){
+  const t=cxSpeed(),tUid=cue.targetUid;cxShot(cue,tUid,attr);
+  cxLater(()=>{
+    const an=cxAnchor(tUid);if(!an)return;
+    cxPose(tUid,"a-dodge");
+    cxSparks(an.x,an.y,{n:8,color:"#9bf0cf",dir:0,spread:[-25,25],len:[60,130],r1:[90,220],th:[2,3],d:.45});
+    cxRing(an.x,an.y,"#6fe0b4",150*cxK(),{bw:3,d:.5});
+    cxPopup("MISS",an.x,an.y-an.h*.05,{kind:"good",fs:52,d:1});
+  },160*t);
+}
+function cxClash(cue,lose){
+  const a=cxAnchor(cue.cinematicActorUid||cue.actorUid,.4),tg=cxAnchor(cue.targetUid,.4);if(!a||!tg)return;
+  const k=cxK(),mx=(a.x+tg.x)/2,my=(a.y+tg.y)/2,o=CUT_IN.attr;
+  cxRing(mx,my,"#ffffff",220*k,{bw:7,d:.6});cxRing(mx,my,o.explosion.c,150*k,{bw:5,d:.5,dl:.05});cxRing(mx,my,"#7fd0ff",110*k,{bw:4,d:.45,dl:.1});
+  cxFxAdd(`<i class="fx-flash" style="--c:#fff;--s:${260*k}px;--d:.4s"></i>`,mx,my,"",600);
+  cxSparks(mx,my,{n:12,color:o.explosion.c,len:[40,90],r1:[100,210],spread:[0,360],d:.55});
+  cxSparks(mx,my,{n:12,color:"#7fd0ff",len:[40,90],r1:[100,210],spread:[0,360],d:.55,dl:.04});
+  cxShake(2);cxScreenFlash("#ffffff",.4);
+  if(lose){
+    cxPose(cue.cinematicActorUid||cue.actorUid,"a-recoil");cxTint("actor");
+    cxPopup(cue.floatText||"敗北",a.x,a.y,{kind:"actor",fs:56,d:1.1});
+  }else cxPopup(cue.floatText||"MATCH",mx,my,{kind:"barrier",fs:58,d:1});
+}
+function cxBuff(cue){
+  const win=cue.mark==="勝",follow=cue.title==="追撃発生";
+  const uid=win||follow?(cue.cinematicActorUid||cue.actorUid):cue.targetUid;
+  const an=cxAnchor(uid);if(!an){cxRibbon(cue);return;}
+  const barrier=cue.floatKind==="barrier"||/バリア/.test(cue.title||""),col=barrier?"#6fcbff":"#5be3a8",k=cxK();
+  let m="";for(let i=0;i<10;i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-an.w*.22,an.w*.22)}px;--sz:${cxRand(7,15)*k}px;--c:${col};--d:${cxRand(.8,1.2)}s;--dl:${cxRand(0,.3)}s"></i>`;
+  cxFxAdd(m,an.x,an.y+an.h*.15,"",1700);
+  cxRing(an.x,an.y,col,170*k,{bw:4,d:.7});
+  if(barrier)cxFxAdd(`<i class="fx-shield" style="--c:${col};--s:${230*k}px"></i>`,an.x,an.y,"",1000);
+  if(follow){cxRing(an.x,an.y,"#ffa63d",220*k,{bw:6,d:.6});cxScreenFlash("#ffe0b0",.3);cxRestart(CX.stage.querySelector(`.cx-person[data-uid="${uid}"] .cx-role`),"pulse");}
+  const text=follow?"追撃！":(cue.floatText||cue.title||"");
+  if(text)cxPopup(text,an.x,an.y-an.h*.05,{kind:follow||win?"actor":barrier?"barrier":"good",fs:follow?58:(cue.floatText?44:36),d:1.05});
+}
+function cxRibbon(cue){
+  if(!CX.fx||!cue.title)return;
+  CX.fx.querySelectorAll(".cx-ribbon").forEach(e=>e.remove());
+  const e=document.createElement("div");e.className="cx-ribbon";e.textContent=cue.floatText&&cue.floatText!==cue.title?`${cue.title}　${cue.floatText}`:cue.title;
+  CX.fx.appendChild(e);setTimeout(()=>e.remove(),1100*cxSpeed());
+}
+function cxHandleCue(cue){
+  const t=cxSpeed(),attr=cue.attr||CX.attr||"explosion";CX.attr=attr;CX.host.dataset.attr=attr;
+  const aUid=cue.cinematicActorUid||cue.actorUid;
+  if(cue.actionId&&cue.actionId!==CX.comboActionId&&cue.kind!=="hit"){ // 新しい行動：ヒット数表示をリセット
+    CX.comboActionId=cue.actionId;CX.combo=0;CX.comboDamage=0;CX.stage.querySelector(".cx-combo").classList.remove("is-on");
+  }
+  switch(cue.kind){
+    case "actor":{const an=cxAnchor(aUid);if(an){cxRing(an.x,an.y,CUT_IN.attr.explosion.c,200*cxK(),{bw:4,d:.7,cls:"in"});}
+      cxRestart(CX.stage.querySelector(`.cx-person[data-uid="${aUid}"] .cx-role`),"pulse");break;}
+    case "windup":{const an=cxAnchor(aUid),col=(CUT_IN.attr[attr]||CUT_IN.attr.explosion).c;
+      if(an){const k=cxK();cxRing(an.x,an.y,col,230*k,{bw:5,d:.55,cls:"in"});cxRing(an.x,an.y,col,230*k,{bw:3,d:.55,dl:.12,cls:"in"});cxRing(an.x,an.y,"#fff",230*k,{bw:2,d:.55,dl:.24,cls:"in"});
+        cxFxAdd(`<i class="fx-flash" style="--c:${col};--s:${150*k}px;--d:.6s;--dl:.25s"></i>`,an.x,an.y,"",900);}
+      cxPose(aUid,"a-windup");break;}
+    case "attack":{const tUid=cue.targetUid||CX.mainUid,an=cxAnchor(tUid,.4);
+      if(an){cxFxAdd(`<i class="fx-lock" style="--c:${(CUT_IN.attr[attr]||CUT_IN.attr.explosion).c};--s:${150*cxK()}px"></i>`,an.x,an.y,"",700);}
+      if(!(cue.hitTotal>1))cxPose(aUid,"a-lunge");else cxPose(aUid,"");
+      cxRestart(CX.host.querySelector(".cx-arrow"),"go");break;}
+    case "hit":if(cue.down)cxDown(cue,attr);else cxHit(cue,attr);break;
+    case "evade":cxEvade(cue,attr);break;
+    case "match":cxClash(cue,false);break;
+    case "match-lose":cxClash(cue,true);break;
+    case "good":cxBuff(cue);break;
+    case "phase":cxRibbon(cue);break;
+    case "end":cxPose(aUid,"");break;
+    default:break;
+  }
+}
+
+/* ---------- エントリーポイント（renderBattle から毎回呼ばれる。冪等） ---------- */
 function renderBattleCinematic(cue){
   const host=$("#battleActionCinematic");if(!host)return;
   if(host.parentElement!==document.body)document.body.appendChild(host);
-  const actor=cue?.showCinematic&&cue.actorUid?findUnit(cue.actorUid):null;
-  if(!actor){host.hidden=true;host.setAttribute("aria-hidden","true");host.dataset.signature="";host.innerHTML="";return;}
-  const mainTargetId=cue.cinematicMainTargetUid||cue.targetUid||null;
-  const ids=Array.isArray(cue.cinematicTargetUids)?cue.cinematicTargetUids:mainTargetId?[mainTargetId]:[];
-  const targetUnits=ids.map(findUnit).filter(unit=>unit&&unit.uid!==actor.uid);
-  const mainTarget=targetUnits.find(unit=>unit.uid===mainTargetId)||targetUnits[0]||null;
-  const subTargets=targetUnits.filter(unit=>unit!==mainTarget);
-  const signature=[actor.uid,mainTarget?.uid||"solo",...subTargets.map(u=>u.uid)].join("|");
-  const wasVisible=!host.hidden&&!!host.dataset.signature;
-  const sameComposition=host.dataset.signature===signature&&host.children.length>0;
-  const portrait=(unit,extraClass="")=>`<div class="cinematic-person ${extraClass}"><div class="cinematic-portrait"><img src="${studentSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"></div><strong>${escapeHtml(unit.name)}</strong></div>`;
-  if(!sameComposition){
-    const subsHtml=subTargets.length?`<div class="cinematic-sub-targets" aria-label="サブターゲット">${subTargets.map(unit=>`<div class="cinematic-sub-target"><img src="${studentSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"><span>${escapeHtml(unit.name)}</span><small>SUB</small></div>`).join("")}</div>`:"";
-    host.innerHTML=`<div class="cinematic-heading"><span>${escapeHtml(cue.cinematicCategory||"行動演出")}</span><strong>${escapeHtml(cue.cinematicActionName||cue.title||"行動")}</strong></div>
-      <div class="cinematic-duel ${mainTarget?"has-target":"solo"}">
-        ${portrait(actor,"cinematic-actor")}
-        ${mainTarget?`<div class="cinematic-arrow" aria-hidden="true"><span>▶</span></div><div class="cinematic-target-zone ${subTargets.length?"has-subs":""}">${portrait(mainTarget,"cinematic-main-target")} ${subsHtml}</div>`:`<div class="cinematic-solo-mark">SKILL</div>`}
-      </div>
-      <div class="cinematic-caption">${mainTarget?`<span>攻撃側</span><b>${escapeHtml(actor.name)}</b><span class="cinematic-caption-arrow">→</span><span>メイン対象</span><b>${escapeHtml(mainTarget.name)}</b>${subTargets.length?`<small>＋サブ ${subTargets.length}人</small>`:""}`:`<span>発動者</span><b>${escapeHtml(actor.name)}</b><small>対象を指定しないスキル</small>`}</div>`;
-  }else{
-    const heading=host.querySelector(".cinematic-heading");if(heading){heading.children[0].textContent=cue.cinematicCategory||"行動演出";heading.children[1].textContent=cue.cinematicActionName||cue.title||"行動";}
+  CX.host=host;
+  const b=app.battle;
+  const actorUid=cue?.showCinematic?(cue.cinematicActorUid||cue.actorUid||null):null;
+  const actor=actorUid?findUnit(actorUid):null;
+  if(!actor){
+    // カットイン対象外（または演出なし）：開いていれば猶予後に閉じる。連続演出の途中(hold)なら閉じない。
+    if(!CX.visible)return;
+    if(b?.skipVisuals){cxHide(true);return;}
+    if(cue?.hold)cxCancelHide();else cxRequestHide();
+    if(cue?.id&&cue.id!==CX.lastCueId){CX.lastCueId=cue.id;cxRibbon(cue);}
+    return;
   }
-  host.dataset.signature=signature;
-  host.classList.toggle("is-continuous",wasVisible);
-  host.classList.remove("fx-hit","fx-match","fx-good","fx-evade","fx-end");
-  if(["hit","match","good","evade","end"].includes(cue.kind))host.classList.add(`fx-${cue.kind}`);
-  host.hidden=false;host.setAttribute("aria-hidden","false");
+  cxCancelHide();
+  host.style.setProperty("--t",cxSpeed());
+  if(!CX.visible||!CX.stage)cxShow();
+  const mainId=cue.cinematicMainTargetUid||cue.targetUid||null;
+  const ids=Array.isArray(cue.cinematicTargetUids)&&cue.cinematicTargetUids.length?cue.cinematicTargetUids:mainId?[mainId]:[];
+  const targets=ids.map(findUnit).filter(u=>u&&u.uid!==actor.uid);
+  const main=targets.find(u=>u.uid===mainId)||targets[0]||null;
+  const subs=targets.filter(u=>u!==main);
+  cxApply(cue,actor,main,subs);
+  if(cue.id!==CX.lastCueId){CX.lastCueId=cue.id;cxHandleCue(cue);}
 }
+
+
 function renderActionOrderStrip(){
   const host=$("#actionOrderStrip"),b=app.battle;if(!host||!b)return;
   const show=["行動開始","行動終了","ターン終了"].includes(b.phase)&&Array.isArray(b.actionTimeline)&&b.actionTimeline.length>0;
