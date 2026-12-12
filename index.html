@@ -1045,159 +1045,68 @@ body.battle-active .action-stage.fx-stage:before{animation:stageSweep .9s ease}
 }
 
 
-/* Full-screen cinematic presentation: transparent portraits, restrained graphics, long holds. */
+/* Full-screen battle cut-in: separated transparent portraits + impact effects. */
 body.battle-active .battle-action-cinematic[hidden]{display:none!important}
-body.battle-active .battle-action-cinematic{
-  position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:100000;
-  display:block;overflow:hidden;pointer-events:none;isolation:isolate;
-  background:rgba(18,25,37,.86);
-  -webkit-backdrop-filter:grayscale(.92) brightness(.34) saturate(.28) blur(3px);
-  backdrop-filter:grayscale(.92) brightness(.34) saturate(.28) blur(3px);
-  opacity:1;
-}
-body.battle-active .battle-action-cinematic.is-entering{animation:cinematicBackdropIn .78s cubic-bezier(.16,.82,.2,1) both}
-body.battle-active .battle-action-cinematic.is-exiting{animation:cinematicBackdropOut .28s ease both}
-@keyframes cinematicBackdropIn{from{opacity:0}to{opacity:1}}
-@keyframes cinematicBackdropOut{from{opacity:1}to{opacity:0}}
-body.battle-active .battle-action-cinematic:before{
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(ellipse at 50% 47%,rgba(142,165,190,.19),transparent 57%),
-    linear-gradient(112deg,transparent 0 26%,rgba(255,255,255,.045) 26.2% 26.6%,transparent 26.8% 73.2%,rgba(104,192,231,.10) 73.4% 73.8%,transparent 74% 100%);
-}
-body.battle-active .battle-action-cinematic:after{
-  content:"";position:absolute;inset:-2%;z-index:1;pointer-events:none;
-  background:linear-gradient(112deg,transparent 0 49.65%,rgba(242,169,91,.82) 49.8% 50.05%,transparent 50.2% 100%);
-  opacity:.82;
-}
-body.battle-active .cinematic-heading{
-  position:absolute;left:23%;right:23%;top:8%;z-index:20;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  padding:8px 12px;overflow:visible;text-align:center;color:#fff;
-  background:transparent;border:0;border-radius:0;box-shadow:none;filter:none;
-}
-body.battle-active .cinematic-heading span{
-  color:#91d8f2;font-size:clamp(9px,1.2vw,13px);font-weight:1000;letter-spacing:.2em;
-  text-shadow:0 2px 10px #050b14,0 0 20px #050b14;
-}
-body.battle-active .cinematic-heading strong{
-  display:block;max-width:100%;color:#fff;font-size:clamp(20px,3.3vw,36px);font-weight:1000;
-  line-height:1.24;text-wrap:balance;overflow-wrap:anywhere;
-  text-shadow:0 3px 12px #050b14,0 0 24px #050b14;
-}
-body.battle-active .cinematic-duel{
-  position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;max-width:none;margin:0;
-}
-body.battle-active .cinematic-duel.solo{display:block;max-width:none}
-body.battle-active .cinematic-person{
-  position:absolute;top:0;bottom:0;width:70%;height:100%;min-width:0;min-height:0;
-  display:block;overflow:visible;color:#fff;text-align:center;background:transparent;
-}
-body.battle-active .cinematic-actor{left:-3%;z-index:3}
-body.battle-active .cinematic-main-target{right:-3%;z-index:4}
-body.battle-active .cinematic-portrait{
-  position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;overflow:hidden;
-  border:0;border-radius:0;background:transparent;box-shadow:none;
-}
-body.battle-active .cinematic-actor .cinematic-portrait{clip-path:polygon(0 0,100% 0,77% 100%,0 100%)}
-body.battle-active .cinematic-main-target .cinematic-portrait{clip-path:polygon(23% 0,100% 0,100% 100%,0 100%)}
-body.battle-active .cinematic-portrait img{
-  display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%;
-  mix-blend-mode:normal;filter:drop-shadow(0 12px 22px rgba(3,9,18,.42));
-}
-body.battle-active .cinematic-actor .cinematic-portrait img{object-position:58% 40%}
-body.battle-active .cinematic-main-target .cinematic-portrait img{object-position:45% 40%}
-body.battle-active .cinematic-person>strong{
-  position:absolute;left:10%;right:10%;bottom:calc(6% + env(safe-area-inset-bottom));z-index:8;
-  display:block;max-width:80%;margin:0 auto;padding:5px 9px;overflow:hidden;
-  color:#fff;font-size:clamp(11px,1.6vw,17px);font-weight:1000;letter-spacing:.06em;
-  text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 10px #050b14,0 0 18px #050b14;
-}
-body.battle-active .cinematic-actor>strong{left:8%;right:auto}
-body.battle-active .cinematic-main-target>strong{left:auto;right:8%}
-body.battle-active .cinematic-arrow{
-  position:absolute;left:50%;top:51%;z-index:24;display:grid;place-items:center;
-  width:clamp(34px,5vw,62px);height:clamp(34px,5vw,62px);
-  border:1px solid rgba(255,255,255,.78);border-radius:50%;
-  background:rgba(12,22,36,.84);box-shadow:0 6px 24px rgba(0,0,0,.42);
-  color:#fff;font-size:clamp(15px,2vw,24px);transform:translate(-50%,-50%);
-}
-body.battle-active .cinematic-target-zone{
-  position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;z-index:4;
-}
-body.battle-active .cinematic-target-zone .cinematic-main-target{position:absolute;inset:0 auto 0 0;width:100%;height:100%}
-body.battle-active .cinematic-target-zone.has-subs .cinematic-main-target{width:100%}
-body.battle-active .cinematic-target-zone.has-subs .cinematic-main-target .cinematic-portrait{clip-path:polygon(23% 0,100% 0,100% 100%,0 100%)}
-body.battle-active .cinematic-target-zone.has-subs .cinematic-main-target>strong{right:21%;max-width:58%}
-body.battle-active .cinematic-sub-targets{
-  position:absolute;right:2.5%;top:25%;bottom:24%;z-index:28;width:clamp(48px,9vw,108px);
-  display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.2vh,13px);min-width:0;min-height:0;
-}
-body.battle-active .cinematic-sub-target{
-  position:relative;display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:0;padding:2px;overflow:hidden;border:0;border-radius:0;background:transparent;
-  color:#fff;box-shadow:none;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);
-}
-body.battle-active .cinematic-sub-target img{
-  display:block;width:100%;height:calc(100% - 18px);min-height:0;object-fit:contain;object-position:center bottom;
-  mix-blend-mode:normal;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55));
-}
-body.battle-active .cinematic-sub-target span{max-width:100%;overflow:hidden;font-size:clamp(7px,.85vw,10px);font-weight:1000;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 8px #050b14}
-body.battle-active .cinematic-sub-target small{font-size:6px;font-weight:1000;letter-spacing:.12em;color:#a9e3f7;text-shadow:0 2px 8px #050b14}
-body.battle-active .cinematic-caption{
-  position:absolute;left:13%;right:13%;bottom:calc(2.5% + env(safe-area-inset-bottom));z-index:30;
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 9px;min-height:0;padding:3px 8px;
-  border:0;border-radius:0;background:transparent;color:#e8f0f8;font-size:clamp(8px,1vw,11px);
-  text-shadow:0 2px 9px #050b14,0 0 18px #050b14;
-}
-body.battle-active .cinematic-caption b{color:#fff;font-size:clamp(10px,1.25vw,14px)}
-body.battle-active .cinematic-caption-arrow{color:#f4bd78;font-weight:1000}
-body.battle-active .cinematic-caption small{color:#a9e3f7;font-weight:900}
-body.battle-active .cinematic-solo-mark{display:none}
-body.battle-active .cinematic-duel.solo .cinematic-actor{left:14%;width:72%;z-index:3}
-body.battle-active .cinematic-duel.solo .cinematic-actor .cinematic-portrait{clip-path:polygon(18% 0,88% 0,100% 100%,0 100%)}
-body.battle-active .cinematic-duel.solo .cinematic-actor .cinematic-portrait img{object-position:center 38%}
-body.battle-active .cinematic-duel.solo .cinematic-heading{top:9%;bottom:auto}
-body.battle-active .battle-action-cinematic.is-entering .cinematic-actor{animation:cinematicActorIn .92s cubic-bezier(.16,.8,.22,1) both}
-body.battle-active .battle-action-cinematic.is-entering .cinematic-main-target{animation:cinematicTargetIn 1s cubic-bezier(.16,.8,.22,1) both}
-@keyframes cinematicActorIn{from{opacity:0;transform:translateX(-10vw)}to{opacity:1;transform:translateX(0)}}
-@keyframes cinematicTargetIn{from{opacity:0;transform:translateX(10vw)}to{opacity:1;transform:translateX(0)}}
-body.battle-active .battle-action-cinematic.is-swapping .cinematic-main-target{animation:cinematicTargetSwap .42s ease both}
-@keyframes cinematicTargetSwap{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+body.battle-active .battle-action-cinematic{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:100000;display:block;overflow:hidden;pointer-events:none;isolation:isolate;background:rgba(34,42,55,.84);backdrop-filter:grayscale(1) brightness(.42) blur(3px);-webkit-backdrop-filter:grayscale(1) brightness(.42) blur(3px);animation:cinematicWashIn .22s ease-out both}
+@keyframes cinematicWashIn{from{opacity:0}to{opacity:1}}
+body.battle-active .battle-action-cinematic:before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.22),transparent 62%),linear-gradient(115deg,transparent 0 15%,rgba(255,255,255,.12) 15.2% 15.7%,transparent 16% 83%,rgba(96,190,255,.15) 83.3% 84%,transparent 84.3%);}
+body.battle-active .battle-action-cinematic:after{content:"";position:absolute;inset:-20%;z-index:1;opacity:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 7%,rgba(255,255,255,.0) 7.2% 7.8%,rgba(255,255,255,.22) 8% 8.25%,transparent 8.5% 15%);}
+body.battle-active .battle-action-cinematic.fx-hit:after,body.battle-active .battle-action-cinematic.fx-match:after{opacity:.85;animation:cinematicSlash .48s ease-out both}
+@keyframes cinematicSlash{0%{transform:translateX(-12%) scaleX(.5);opacity:0}30%{opacity:1}100%{transform:translateX(12%) scaleX(1.15);opacity:0}}
+body.battle-active .cinematic-duel{position:absolute;inset:0;z-index:2;display:flex;align-items:stretch;justify-content:space-between;width:100%;height:100%;}
+body.battle-active .cinematic-person{position:relative;top:auto;bottom:auto;width:43%;height:100%;min-width:0;overflow:visible;display:flex;align-items:flex-end;justify-content:center;color:#fff;text-align:center;}
+body.battle-active .cinematic-actor{order:0;margin-left:1%;padding-right:2%;}
+body.battle-active .cinematic-target-zone{position:relative;order:2;width:43%;height:100%;min-width:0;display:flex;align-items:stretch;justify-content:flex-end;}
+body.battle-active .cinematic-target-zone .cinematic-main-target{position:relative;inset:auto;width:100%;height:100%;}
+body.battle-active .cinematic-main-target{padding-left:2%;margin-right:1%;}
+body.battle-active .cinematic-portrait{position:absolute;inset:5% 0 0;width:100%;height:95%;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none;}
+body.battle-active .cinematic-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;mix-blend-mode:normal;filter:drop-shadow(0 12px 18px rgba(0,0,0,.48));}
+body.battle-active .cinematic-actor .cinematic-portrait img{object-position:center bottom;}
+body.battle-active .cinematic-main-target .cinematic-portrait img{object-position:center bottom;}
+body.battle-active .cinematic-person>strong{position:absolute;left:8%;right:8%;bottom:calc(7% + env(safe-area-inset-bottom));z-index:8;display:block;margin:0;padding:7px 10px;border:1px solid rgba(255,255,255,.8);background:rgba(12,26,44,.78);color:#fff;font-size:clamp(11px,1.6vw,17px);font-weight:1000;letter-spacing:.06em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;text-shadow:0 2px 8px #000;}
+body.battle-active .cinematic-actor>strong{border-left:4px solid #ffb45e;}
+body.battle-active .cinematic-main-target>strong{border-left:4px solid #68c8ff;}
+body.battle-active .cinematic-heading{position:absolute;left:34%;right:34%;top:15%;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;padding:12px 18px;text-align:center;color:#172b42;background:linear-gradient(135deg,#fff,#e8f2f8);border:2px solid rgba(255,255,255,.9);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));}
+body.battle-active .cinematic-heading span{font-size:clamp(8px,1vw,12px);font-weight:1000;letter-spacing:.18em;color:#267da8;}
+body.battle-active .cinematic-heading strong{font-size:clamp(14px,2.3vw,26px);line-height:1.25;font-weight:1000;overflow-wrap:anywhere;}
+body.battle-active .cinematic-arrow{position:absolute;left:50%;top:55%;z-index:18;display:grid;place-items:center;width:clamp(34px,5vw,58px);height:clamp(34px,5vw,58px);border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#ffbf68,#e56a32);box-shadow:0 0 0 7px rgba(255,255,255,.12),0 8px 25px #0008;color:#fff;font-size:clamp(16px,2vw,24px);transform:translate(-50%,-50%);}
+body.battle-active .cinematic-sub-targets{position:absolute;right:0;top:25%;bottom:23%;z-index:20;width:clamp(48px,7vw,88px);display:flex;flex-direction:column;justify-content:center;gap:8px;}
+body.battle-active .cinematic-sub-target{display:flex;flex:1 1 0;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;background:rgba(14,31,50,.9);border:1px solid #9bdcff;box-shadow:0 5px 14px #0008;}
+body.battle-active .cinematic-sub-target img{width:100%;height:calc(100% - 18px);min-height:0;object-fit:contain;object-position:center bottom;}
+body.battle-active .cinematic-sub-target span{max-width:100%;font-size:clamp(6px,.75vw,9px);font-weight:1000;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.battle-active .cinematic-sub-target small{font-size:6px;font-weight:1000;color:#8ed9ff;}
+body.battle-active .cinematic-caption{position:absolute;left:20%;right:20%;bottom:calc(1.5% + env(safe-area-inset-bottom));z-index:22;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;color:#fff;font-size:clamp(8px,.9vw,11px);text-shadow:0 2px 8px #000,0 0 12px #000;}
+body.battle-active .cinematic-caption b{font-size:clamp(10px,1.2vw,14px);color:#fff;}
+body.battle-active .cinematic-caption-arrow{color:#ffc36f;font-weight:1000;}
+body.battle-active .cinematic-caption small{color:#bfeaff;font-weight:900;}
+body.battle-active .cinematic-duel.solo{justify-content:center;}
+body.battle-active .cinematic-duel.solo .cinematic-actor{width:56%;margin:0;padding:0;}
+body.battle-active .cinematic-duel.solo .cinematic-heading{top:12%;}
+body.battle-active .battle-action-cinematic.fx-hit .cinematic-actor{animation:cinematicActorImpact .22s ease-out;}
+body.battle-active .battle-action-cinematic.fx-hit .cinematic-main-target{animation:cinematicTargetImpact .28s ease-out;}
+body.battle-active .battle-action-cinematic.fx-good:before{background:radial-gradient(ellipse at 50% 48%,rgba(92,210,255,.3),transparent 58%),linear-gradient(115deg,transparent 0 15%,rgba(255,255,255,.12) 15.2% 15.7%,transparent 16% 83%,rgba(96,190,255,.15) 83.3% 84%,transparent 84.3%);}
+@keyframes cinematicActorImpact{0%{transform:translateX(-9px)}100%{transform:translateX(0)}}
+@keyframes cinematicTargetImpact{0%{transform:translateX(9px);filter:brightness(1.8)}100%{transform:translateX(0);filter:brightness(1)}}
+body.battle-active .battle-action-cinematic.is-continuous{animation:none;}
+body.battle-active .battle-action-cinematic.is-continuous .cinematic-person{animation:none!important;}
 @media(max-width:760px){
-  body.battle-active .cinematic-heading{left:19%;right:19%;top:8%;gap:6px;padding:6px 5px}
-  body.battle-active .cinematic-heading span{font-size:8px;letter-spacing:.14em}
-  body.battle-active .cinematic-heading strong{font-size:clamp(17px,4.2vw,22px);line-height:1.25}
-  body.battle-active .cinematic-person{width:76%}
-  body.battle-active .cinematic-actor{left:-9%}
-  body.battle-active .cinematic-main-target{right:-9%}
-  body.battle-active .cinematic-portrait img{object-position:center 39%}
-  body.battle-active .cinematic-actor .cinematic-portrait img{object-position:58% 39%}
-  body.battle-active .cinematic-main-target .cinematic-portrait img{object-position:44% 39%}
-  body.battle-active .cinematic-person>strong{bottom:calc(7% + env(safe-area-inset-bottom));font-size:10px;padding:3px 5px}
-  body.battle-active .cinematic-sub-targets{right:1%;top:32%;bottom:25%;width:clamp(40px,11vw,60px);gap:5px}
-  body.battle-active .cinematic-sub-target span{font-size:6px}
-  body.battle-active .cinematic-sub-target small{font-size:5px}
-  body.battle-active .cinematic-caption{left:6%;right:6%;bottom:calc(1.5% + env(safe-area-inset-bottom));gap:3px 6px;font-size:7px}
-  body.battle-active .cinematic-caption b{font-size:9px}
-  body.battle-active .cinematic-arrow{width:28px;height:28px;font-size:13px}
-  body.battle-active .cinematic-duel.solo .cinematic-actor{left:8%;width:84%}
+ body.battle-active .cinematic-person{width:45%;}
+ body.battle-active .cinematic-target-zone{width:45%;}
+ body.battle-active .cinematic-heading{left:29%;right:29%;top:18%;padding:8px 10px;min-height:54px;}
+ body.battle-active .cinematic-heading strong{font-size:clamp(12px,3.5vw,17px);}
+ body.battle-active .cinematic-portrait{inset:12% 0 5%;height:83%;}
+ body.battle-active .cinematic-person>strong{bottom:calc(8% + env(safe-area-inset-bottom));font-size:9px;padding:5px 4px;}
+ body.battle-active .cinematic-sub-targets{right:0;top:34%;bottom:25%;width:clamp(38px,11vw,58px);gap:4px;}
+ body.battle-active .cinematic-sub-target{padding:2px;}
+ body.battle-active .cinematic-sub-target span{font-size:5px;}
+ body.battle-active .cinematic-caption{left:8%;right:8%;bottom:calc(2% + env(safe-area-inset-bottom));gap:2px 5px;font-size:7px;}
+ body.battle-active .cinematic-caption b{font-size:8px;}
+ body.battle-active .cinematic-arrow{width:28px;height:28px;font-size:13px;}
+ body.battle-active .cinematic-duel.solo .cinematic-actor{width:72%;}
 }
-@media(max-width:390px){
-  body.battle-active .cinematic-heading{left:16%;right:16%;top:7%}
-  body.battle-active .cinematic-heading strong{font-size:16px}
-  body.battle-active .cinematic-person{width:80%}
-  body.battle-active .cinematic-sub-targets{width:38px}
-}
-@media(orientation:landscape) and (max-height:560px){
-  body.battle-active .cinematic-heading{left:32%;right:32%;top:5%}
-  body.battle-active .cinematic-person{width:58%}
-  body.battle-active .cinematic-sub-targets{top:20%;bottom:18%;width:clamp(42px,7vw,82px)}
-}
-@media(prefers-reduced-motion:reduce){
-  body.battle-active .battle-action-cinematic,body.battle-active .cinematic-actor,
-  body.battle-active .cinematic-main-target{animation:none!important;transition:none!important}
-}
+@media(max-width:390px){body.battle-active .cinematic-heading{left:27%;right:27%;top:20%;}body.battle-active .cinematic-sub-targets{width:36px;}}
+@media(prefers-reduced-motion:reduce){body.battle-active .battle-action-cinematic,body.battle-active .battle-action-cinematic *{animation:none!important;}}
+
 </style>
 </head>
 <body>
@@ -1313,11 +1222,9 @@ body.battle-active .battle-action-cinematic.is-swapping .cinematic-main-target{a
    汎用の編成・ターン進行・コマンド予約・攻撃／ダメージ計算を実装。
    生徒追加・性能調整は下部の CONTENT ZONE を編集する。
    ===================================================================== */
-const DEFAULT_SPRITE_DATA = "default_sprite_data.webp";
-const DEFAULT_CINEMATIC_SPRITE_DATA = "default_sprite_data_alpha.webp";
+const DEFAULT_SPRITE_DATA = "default_sprite_data.png";
 const YUUKA_SPRITE_DATA = "yuuka_sprite_data.webp";
 const studentSprite = id => id === "yuuka" ? YUUKA_SPRITE_DATA : DEFAULT_SPRITE_DATA;
-const studentCinematicSprite = id => id === "yuuka" ? YUUKA_SPRITE_DATA : DEFAULT_CINEMATIC_SPRITE_DATA;
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -1559,32 +1466,19 @@ async function playVisualEvents(){
   const events=b.visualEvents||[];b.visualEvents=[];
   if(!events.length){b.visual=null;b.visibleLogCount=b.log.length;renderBattle();return;}
   if(b.visibleLogCount===undefined)b.visibleLogCount=b.log.length;
-  const cinematicMinimum={actor:760,windup:820,match:880,"match-lose":1080,attack:760,hit:560,evade:980,end:520,good:660};
   for(let i=0;i<events.length;i++){
     if(app.battle!==b) return;
     if(b.skipVisuals)break;
-    const ev=events[i];
-    if(ev.showCinematic)b.cinematicCue=ev;
-    b.visibleLogCount=Math.max(b.visibleLogCount,ev.logIndex||0);b.visual=ev;b.visualProgress={index:i+1,total:events.length};
+    const ev=events[i];b.visibleLogCount=Math.max(b.visibleLogCount,ev.logIndex||0);b.visual=ev;b.visualProgress={index:i+1,total:events.length};
     renderBattle();
-    if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualCue",visual:ev,progress:b.visualProgress,actionTimeline:clone(b.actionTimeline||[]),cinematicCue:clone(b.cinematicCue||null)});
+    if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualCue",visual:ev,progress:b.visualProgress,actionTimeline:clone(b.actionTimeline||[])});
     const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);
-    const base=Number(ev.duration||260);
-    let duration;
-    if(b.cinematicCue){
-      const min=ev.kind==="hit"&&base>250?900:(cinematicMinimum[ev.kind]||650);
-      duration=Math.max(min,base*2.25)*speed;
-      duration=Math.min(3600,duration);
-    }else{
-      duration=Math.max(380,base*1.85)*speed;
-      duration=Math.min(2800,duration);
-    }
+    const duration=Math.max(260,Math.min(2600,(ev.duration||260)*speed*1.9));
     await wait(duration);
   }
   for(const item of b.actionTimeline||[])if(item.status==="triggered")item.status="done";
-  if(b.skipVisuals)b.cinematicCue=null;
-  b.skipVisuals=false;b.visual=null;b.visualProgress=null;b.visibleLogCount=b.log.length;renderBattle();
-  if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualEnd",actionTimeline:clone(b.actionTimeline||[]),cinematicCue:clone(b.cinematicCue||null)});
+  b.skipVisuals=false;b.visual=null;b.visualProgress=null;b.visibleLogCount=b.log.length;const cinematicHost=$("#battleActionCinematic");if(cinematicHost){cinematicHost.hidden=true;cinematicHost.dataset.signature="";cinematicHost.classList.remove("is-continuous");}renderBattle();
+  if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualEnd",actionTimeline:clone(b.actionTimeline||[])});
 }
 function makeApi(){return {
   log:pushLog,getStack,addStack,removeStack,
@@ -1681,8 +1575,8 @@ function waitIceGathering(pc){if(pc.iceGatheringState==="complete")return Promis
 function bindDataChannel(channel){app.network.channel=channel;channel.onopen=()=>{app.network.peerConnected=true;app.network.status="P2Pデータチャネル接続済み。相手情報を交換中。";updateNetworkStatus();if(app.network.role==="guest")sendNetworkMessage({type:"hello",party:clone(app.party),mode:app.mode,battleType:app.battleType,unlocked:[...app.unlocked]});};channel.onclose=()=>{app.network.peerConnected=false;app.network.status="P2P接続が切断されました。";updateNetworkStatus();};channel.onerror=()=>{app.network.status="P2Pデータチャネルでエラーが発生しました。";updateNetworkStatus();};channel.onmessage=e=>{try{handleNetworkMessage(JSON.parse(e.data));}catch(err){app.network.status=`受信データを処理できません：${err.message}`;updateNetworkStatus();}};}
 function setupPeerConnection(role){if(!window.RTCPeerConnection)throw new Error("このブラウザはWebRTCに対応していません。");if(app.network.pc)app.network.pc.close();app.network.role=role;app.network.peerConnected=false;app.network.opponentParty=null;app.network.status="P2P接続を準備中。";const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});app.network.pc=pc;pc.onconnectionstatechange=()=>{if(["failed","disconnected","closed"].includes(pc.connectionState)){app.network.peerConnected=false;app.network.status=`接続状態：${pc.connectionState}`;updateNetworkStatus();}};if(role==="host"){bindDataChannel(pc.createDataChannel("kivotos-tactical"));}else{pc.ondatachannel=e=>bindDataChannel(e.channel);}return pc;}
 function handleNetworkMessage(msg){
-  if(msg.type==="visualCue"&&app.network.role==="guest"&&app.battle){app.battle.visual=msg.visual;if(msg.visual?.showCinematic)app.battle.cinematicCue=msg.visual;else if(Object.prototype.hasOwnProperty.call(msg,"cinematicCue"))app.battle.cinematicCue=msg.cinematicCue;app.battle.visualProgress=msg.progress||null;if(msg.actionTimeline)app.battle.actionTimeline=msg.actionTimeline;renderBattle();return;}
-  if(msg.type==="visualEnd"&&app.network.role==="guest"&&app.battle){app.battle.visual=null;app.battle.visualProgress=null;if(Object.prototype.hasOwnProperty.call(msg,"cinematicCue"))app.battle.cinematicCue=msg.cinematicCue;if(msg.actionTimeline)app.battle.actionTimeline=msg.actionTimeline;renderBattle();return;}
+  if(msg.type==="visualCue"&&app.network.role==="guest"&&app.battle){app.battle.visual=msg.visual;app.battle.visualProgress=msg.progress||null;if(msg.actionTimeline)app.battle.actionTimeline=msg.actionTimeline;renderBattle();return;}
+  if(msg.type==="visualEnd"&&app.network.role==="guest"&&app.battle){app.battle.visual=null;app.battle.visualProgress=null;if(msg.actionTimeline)app.battle.actionTimeline=msg.actionTimeline;renderBattle();return;}
   if(msg.type==="targetReveal"&&app.network.role==="guest"&&app.battle){const attacker=findUnit(msg.attackerUid),target=findUnit(msg.targetUid);if(attacker&&target){pushLog(`相手の${attacker.name}が${target.name}をメイン対象に指定。`,`hit`);renderBattle();}return;}
   if(msg.type==="hello"&&app.network.role==="host"){
     const frontNeed=4,backNeed=app.battleType==="basic"?2:4;const valid=msg.party?.front?.length===frontNeed&&msg.party?.back?.length===backNeed&&msg.battleType===app.battleType;
@@ -1816,19 +1710,11 @@ async function executeRoundActions(){const b=app.battle;b.phase="行動開始";b
     if(timelineItem){timelineItem.status="active";b.activeTimelineItemId=timelineItem.id;}
     renderBattle();executeQueuedSkill(item.unit,item.q);
     await playVisualEvents();
-    if(timelineItem)timelineItem.status="done";b.activeTimelineItemId=null;
-    if(checkBattleEnd()){b.cinematicCue=null;renderBattle();ended=true;break;}
-    const nextAction=actions.slice(index+1).find(next=>next.unit.hp>0);
-    const continueCinematic=!!(nextAction&&nextAction.unit.uid===item.unit.uid&&!b.skipVisuals);
-    if(!continueCinematic&&b.cinematicCue){
-      b.cinematicCue=null;
-      renderBattle();
-      if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualEnd",actionTimeline:clone(b.actionTimeline||[]),cinematicCue:null});
-    }else renderBattle();
-    if(index<actions.length-1&&!b.skipVisuals&&!continueCinematic){const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);await wait(280*speed);}
+    if(timelineItem)timelineItem.status="done";b.activeTimelineItemId=null;renderBattle();
+    if(checkBattleEnd()){ended=true;break;}
+    if(index<actions.length-1&&!b.skipVisuals){const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);await wait(220*speed);}
   }
-  if(ended){b.cinematicCue=null;renderBattle();return;}
-  b.cinematicCue=null;
+  if(ended){renderBattle();return;}
   b.phase="行動終了";b.activeTimelineItemId=null;renderBattle();
   for(const unit of b.units.filter(u=>u.hp>0)){
     dispatchHook("actionEnd",{unit,api:makeApi()});
@@ -1939,11 +1825,11 @@ function makePlayerTeam(){return [...app.party.front.map((id,i)=>newUnit(id,"fro
 function makePeerTeam(){const p=app.network.opponentParty;return [...p.front.map((id,i)=>newUnit(id,"front",1,i)),...p.back.map((id,i)=>newUnit(id,"back",1,i))];}
 function beginNetworkBattle(){if(app.network.role!=="host"||!app.network.peerConnected||!app.network.opponentParty)return;if(app.party.front.length!==4||app.party.back.length!==(app.battleType==="basic"?2:4))return;
   app.network.mode="p2p";app.network.localSide=0;app.network.lastRewardBattleId=null;
-  app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makePlayerTeam(),...makePeerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,waitingRemote:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,cinematicCue:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
+  app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makePlayerTeam(),...makePeerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,waitingRemote:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
   app.screen="battle";setBattlePane("command");document.body.classList.add("battle-active");$("#homeScreen").style.display="none";$("#battleScreen").style.display="block";pushLog("P2P戦闘開始。ホストが戦闘進行を管理します。","phase");pushLog("ターン開始 → 行動指示 → 指揮フェイズ → 指揮 → 行動開始 → 行動終了 → ターン終了。","muted");startTurn();sendNetworkMessage({type:"battleStart",battle:clone(app.battle),mode:app.mode,battleType:app.battleType});window.scrollTo({top:0,behavior:"smooth"});}
 function beginBattle(){if(app.party.front.length!==4||app.party.back.length!==(app.battleType==="basic"?2:4))return;
   app.network.mode="cpu";app.network.localSide=0;
-  app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makeEnemyTeam(app.battleType),...makePlayerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,cinematicCue:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
+  app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makeEnemyTeam(app.battleType),...makePlayerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
   app.screen="battle";setBattlePane("command");document.body.classList.add("battle-active");$("#homeScreen").style.display="none";$("#battleScreen").style.display="block";
   pushLog("戦闘開始。","phase");pushLog("ターン開始 → 行動指示 → 指揮フェイズ → 指揮 → 行動開始 → 行動終了 → ターン終了。","muted");startTurn();window.scrollTo({top:0,behavior:"smooth"});}
 function unitCardHtml(u){const batt=app.battle;const cue=batt?.visual;const shown=cue?.snapshot?.[u.uid]||u;const hpPct=100*shown.hp/u.maxHp;const isSelected=u.selectedThisTurn;const dead=shown.hp<=0;let classes="unit-card";if(isSelected)classes+=" selected";if(dead)classes+=" dead";
@@ -1982,58 +1868,36 @@ function renderBattle(){const b=app.battle;if(!b)return;renderTurnTimeline();con
   $("#battleLog").innerHTML=b.log.slice(Math.max(0,visibleLogCount-42),visibleLogCount).map(x=>`<div class="log-line ${x.kind||""}">${escapeHtml(x.text)}</div>`).join("");$("#battleLog").scrollTop=$("#battleLog").scrollHeight;
   renderCommandArea();}
 function renderBattleCinematic(cue){
-  const host=$("#battleActionCinematic"),b=app.battle;if(!host||!b)return;
-  // The overlay is moved to body so it remains above the entire battlefield and is not clipped by parent panels.
+  const host=$("#battleActionCinematic");if(!host)return;
   if(host.parentElement!==document.body)document.body.appendChild(host);
-  if(cue?.showCinematic)b.cinematicCue=cue;
-  const displayCue=cue?.showCinematic?cue:(b.cinematicCue||null);
-  const actor=displayCue?.actorUid?findUnit(displayCue.actorUid):null;
-  if(!actor){
-    host.hidden=true;host.setAttribute("aria-hidden","true");host.innerHTML="";
-    host.dataset.signature="";host.dataset.actorUid="";host.classList.remove("is-entering","is-swapping","is-exiting");
-    return;
-  }
-  const mainTargetId=displayCue.cinematicMainTargetUid||displayCue.targetUid||null;
-  const ids=Array.isArray(displayCue.cinematicTargetUids)?displayCue.cinematicTargetUids:mainTargetId?[mainTargetId]:[];
-  const targetUnits=ids.map(findUnit).filter(unit=>unit&&unit.hp>=0&&unit.uid!==actor.uid);
+  const actor=cue?.showCinematic&&cue.actorUid?findUnit(cue.actorUid):null;
+  if(!actor){host.hidden=true;host.setAttribute("aria-hidden","true");host.dataset.signature="";host.innerHTML="";return;}
+  const mainTargetId=cue.cinematicMainTargetUid||cue.targetUid||null;
+  const ids=Array.isArray(cue.cinematicTargetUids)?cue.cinematicTargetUids:mainTargetId?[mainTargetId]:[];
+  const targetUnits=ids.map(findUnit).filter(unit=>unit&&unit.uid!==actor.uid);
   const mainTarget=targetUnits.find(unit=>unit.uid===mainTargetId)||targetUnits[0]||null;
   const subTargets=targetUnits.filter(unit=>unit!==mainTarget);
-  const signature=[actor.uid,mainTarget?.uid||"solo",...subTargets.map(unit=>unit.uid)].join("|");
-  const category=displayCue.cinematicCategory||"行動演出";
-  const actionName=displayCue.cinematicActionName||displayCue.title||"行動";
-  const portrait=(unit,extraClass="")=>`<div class="cinematic-person ${extraClass}"><div class="cinematic-portrait"><img src="${studentCinematicSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"></div><strong>${escapeHtml(unit.name)}</strong></div>`;
-  const subsHtml=subTargets.length?`<div class="cinematic-sub-targets" aria-label="サブターゲット">${subTargets.map(unit=>`<div class="cinematic-sub-target"><img src="${studentCinematicSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"><span>${escapeHtml(unit.name)}</span><small>SUB</small></div>`).join("")}</div>`:"";
-  const targetHtml=mainTarget?`<div class="cinematic-arrow" aria-hidden="true"><span>▶</span></div><div class="cinematic-target-zone ${subTargets.length?"has-subs":""}">${portrait(mainTarget,"cinematic-main-target")}${subsHtml}</div>`:`<div class="cinematic-solo-mark">SKILL</div>`;
-  const captionHtml=mainTarget?`<span>発動者</span><b>${escapeHtml(actor.name)}</b><span class="cinematic-caption-arrow">→</span><span>メインターゲット</span><b>${escapeHtml(mainTarget.name)}</b>${subTargets.length?`<small>＋サブ ${subTargets.length}人</small>`:""}`:`<span>発動者</span><b>${escapeHtml(actor.name)}</b><small>対象を指定しないスキル</small>`;
-  const wasVisible=!host.hidden;
-  const sameActor=wasVisible&&host.dataset.actorUid===actor.uid;
-  if(wasVisible&&host.dataset.signature===signature){
-    const kicker=host.querySelector(".cinematic-heading span"),heading=host.querySelector(".cinematic-heading strong");
-    if(kicker)kicker.textContent=category;if(heading)heading.textContent=actionName;
-    host.dataset.kind=displayCue.kind||"";
-    return;
+  const signature=[actor.uid,mainTarget?.uid||"solo",...subTargets.map(u=>u.uid)].join("|");
+  const wasVisible=!host.hidden&&!!host.dataset.signature;
+  const sameComposition=host.dataset.signature===signature&&host.children.length>0;
+  const portrait=(unit,extraClass="")=>`<div class="cinematic-person ${extraClass}"><div class="cinematic-portrait"><img src="${studentSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"></div><strong>${escapeHtml(unit.name)}</strong></div>`;
+  if(!sameComposition){
+    const subsHtml=subTargets.length?`<div class="cinematic-sub-targets" aria-label="サブターゲット">${subTargets.map(unit=>`<div class="cinematic-sub-target"><img src="${studentSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"><span>${escapeHtml(unit.name)}</span><small>SUB</small></div>`).join("")}</div>`:"";
+    host.innerHTML=`<div class="cinematic-heading"><span>${escapeHtml(cue.cinematicCategory||"行動演出")}</span><strong>${escapeHtml(cue.cinematicActionName||cue.title||"行動")}</strong></div>
+      <div class="cinematic-duel ${mainTarget?"has-target":"solo"}">
+        ${portrait(actor,"cinematic-actor")}
+        ${mainTarget?`<div class="cinematic-arrow" aria-hidden="true"><span>▶</span></div><div class="cinematic-target-zone ${subTargets.length?"has-subs":""}">${portrait(mainTarget,"cinematic-main-target")} ${subsHtml}</div>`:`<div class="cinematic-solo-mark">SKILL</div>`}
+      </div>
+      <div class="cinematic-caption">${mainTarget?`<span>攻撃側</span><b>${escapeHtml(actor.name)}</b><span class="cinematic-caption-arrow">→</span><span>メイン対象</span><b>${escapeHtml(mainTarget.name)}</b>${subTargets.length?`<small>＋サブ ${subTargets.length}人</small>`:""}`:`<span>発動者</span><b>${escapeHtml(actor.name)}</b><small>対象を指定しないスキル</small>`}</div>`;
+  }else{
+    const heading=host.querySelector(".cinematic-heading");if(heading){heading.children[0].textContent=cue.cinematicCategory||"行動演出";heading.children[1].textContent=cue.cinematicActionName||cue.title||"行動";}
   }
-  const template=document.createElement("template");
-  template.innerHTML=`<div class="cinematic-heading"><span>${escapeHtml(category)}</span><strong>${escapeHtml(actionName)}</strong></div>
-    <div class="cinematic-duel ${mainTarget?"has-target":"solo"}">
-      ${portrait(actor,"cinematic-actor")}${targetHtml}
-    </div><div class="cinematic-caption">${captionHtml}</div>`;
-  const newActor=template.content.querySelector(".cinematic-actor");
-  const oldActor=sameActor?host.querySelector(".cinematic-actor"):null;
-  if(oldActor&&newActor)newActor.replaceWith(oldActor);
-  host.replaceChildren(template.content);
+  host.dataset.signature=signature;
+  host.classList.toggle("is-continuous",wasVisible);
+  host.classList.remove("fx-hit","fx-match","fx-good","fx-evade","fx-end");
+  if(["hit","match","good","evade","end"].includes(cue.kind))host.classList.add(`fx-${cue.kind}`);
   host.hidden=false;host.setAttribute("aria-hidden","false");
-  host.dataset.signature=signature;host.dataset.actorUid=actor.uid;host.dataset.kind=displayCue.kind||"";
-  host.classList.remove("is-exiting","is-entering","is-swapping");
-  if(!wasVisible){
-    host.classList.add("is-entering");
-    setTimeout(()=>{if(host.isConnected)host.classList.remove("is-entering");},1050);
-  }else if(sameActor&&mainTarget){
-    host.classList.add("is-swapping");
-    setTimeout(()=>{if(host.isConnected)host.classList.remove("is-swapping");},460);
-  }
 }
-
 function renderActionOrderStrip(){
   const host=$("#actionOrderStrip"),b=app.battle;if(!host||!b)return;
   const show=["行動開始","行動終了","ターン終了"].includes(b.phase)&&Array.isArray(b.actionTimeline)&&b.actionTimeline.length>0;
