@@ -1221,8 +1221,8 @@ body.battle-active .cinematic-solo-mark{position:absolute;right:12%;top:50%;colo
    汎用の編成・ターン進行・コマンド予約・攻撃／ダメージ計算を実装。
    生徒追加・性能調整は下部の CONTENT ZONE を編集する。
    ===================================================================== */
-const DEFAULT_SPRITE_DATA = "images/default_sprite_data.webp";
-const YUUKA_SPRITE_DATA = "images/yuuka_sprite_data.webp";
+const DEFAULT_SPRITE_DATA = "default_sprite_data.webp";
+const YUUKA_SPRITE_DATA = "yuuka_sprite_data.webp";
 const studentSprite = id => id === "yuuka" ? YUUKA_SPRITE_DATA : DEFAULT_SPRITE_DATA;
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
