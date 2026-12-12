@@ -1045,67 +1045,155 @@ body.battle-active .action-stage.fx-stage:before{animation:stageSweep .9s ease}
 }
 
 
-/* Character illustration battle cut-in: presentation-only overlay. */
-body.battle-active .battle-board{position:relative;isolation:isolate}
+/* Full-screen character cut-in: gray wash + direct diagonal portrait composition. */
 body.battle-active .battle-action-cinematic[hidden]{display:none!important}
 body.battle-active .battle-action-cinematic{
-  position:absolute;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;
-  padding:clamp(8px,1.5vw,16px);overflow:hidden;pointer-events:none;border:1px solid #a9e7ff8a;border-radius:18px;
-  background:radial-gradient(ellipse at 50% 46%,#244d70eF 0%,#0d2540f2 58%,#07182df5 100%);
-  box-shadow:0 14px 42px #06172e66,inset 0 1px 0 #ffffff35;backdrop-filter:blur(5px);
-  animation:battleCinematicIn .24s cubic-bezier(.2,.8,.2,1) both;
+  position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:100000;
+  display:block;overflow:hidden;pointer-events:none;isolation:isolate;
+  background:rgba(78,84,94,.76);
+  -webkit-backdrop-filter:grayscale(1) brightness(.58) saturate(.35) blur(2px);
+  backdrop-filter:grayscale(1) brightness(.58) saturate(.35) blur(2px);
+  animation:battleCinematicIn .28s cubic-bezier(.18,.82,.22,1) both;
 }
-@keyframes battleCinematicIn{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
-body.battle-active .cinematic-heading{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;color:#eaf8ff;text-align:center}
-body.battle-active .cinematic-heading span{padding:4px 7px;border:1px solid #9ce4f54d;border-radius:6px;background:#b7ecff1b;color:#9de5f1;font-size:8px;font-weight:1000;letter-spacing:.16em;white-space:nowrap}
-body.battle-active .cinematic-heading strong{overflow:hidden;color:#fff;font-size:clamp(12px,1.5vw,17px);text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 12px #041426}
-body.battle-active .cinematic-duel{display:grid;grid-template-columns:minmax(0,.9fr) 38px minmax(0,1.15fr);align-items:center;justify-items:center;gap:clamp(5px,1.3vw,16px);min-height:0;width:100%;max-width:1100px;margin:0 auto}
-body.battle-active .cinematic-duel.solo{grid-template-columns:minmax(0,1fr);max-width:420px}
-body.battle-active .cinematic-person{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;min-height:0;width:100%;height:100%;color:#f4fbff;text-align:center}
-body.battle-active .cinematic-portrait{display:flex;align-items:flex-end;justify-content:center;min-height:0;width:100%;height:calc(100% - 22px);overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#f8fcffed,#dcebf5e8);box-shadow:0 8px 24px #03132666,inset 0 0 0 1px #ffffff85}
-body.battle-active .cinematic-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 10px #071b2a3d)}
-body.battle-active .cinematic-person>strong{max-width:100%;overflow:hidden;color:#fff;font-size:clamp(9px,1.1vw,12px);font-weight:950;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 8px #06172e}
-body.battle-active .cinematic-actor .cinematic-portrait{border:2px solid #82d7f0;box-shadow:0 0 0 3px #7bc8e52e,0 8px 26px #0313268a}
-body.battle-active .cinematic-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid #f4ce7c88;border-radius:50%;background:linear-gradient(145deg,#f8dfa3,#dca94e);box-shadow:0 0 22px #f5cb6c55;color:#654718;font-size:17px}
-body.battle-active .cinematic-target-zone{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:7px;width:100%;height:100%;min-height:0}
-body.battle-active .cinematic-target-zone.has-subs{grid-template-columns:minmax(0,1fr) minmax(55px,.36fr)}
-body.battle-active .cinematic-main-target .cinematic-portrait{border:2px solid #efcb78;box-shadow:0 0 0 3px #e9b9572e,0 8px 26px #0313268a}
-body.battle-active .cinematic-main-target>strong{color:#ffe5a4}
-body.battle-active .cinematic-sub-targets{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:0}
-body.battle-active .cinematic-sub-target{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:3px;border:1px solid #a8d8ef65;border-radius:8px;background:#f5fbffed;color:#294b65;overflow:hidden}
-body.battle-active .cinematic-sub-target img{display:block;width:100%;height:calc(100% - 19px);min-height:0;object-fit:contain;object-position:center bottom}
-body.battle-active .cinematic-sub-target span{max-width:100%;overflow:hidden;font-size:7px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
-body.battle-active .cinematic-sub-target small{font-size:6px;font-weight:1000;letter-spacing:.12em;color:#3480a6}
-body.battle-active .cinematic-caption{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 7px;min-height:22px;padding:4px 8px;border:1px solid #a4daf040;border-radius:8px;background:#06192d80;color:#d8eefa;font-size:8px}
-body.battle-active .cinematic-caption b{color:#fff;font-size:9px}
-body.battle-active .cinematic-caption-arrow{color:#f3d18e;font-weight:1000}
-body.battle-active .cinematic-caption small{color:#a7dff0;font-weight:900}
-body.battle-active .cinematic-solo-mark{position:absolute;right:12%;top:50%;color:#a5eaf3;font-size:clamp(14px,2vw,22px);font-weight:1000;letter-spacing:.2em;opacity:.75;transform:translateY(-50%)}
+@keyframes battleCinematicIn{from{opacity:0}to{opacity:1}}
+body.battle-active .battle-action-cinematic:before{
+  content:"";position:absolute;inset:-3%;z-index:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 0 30%,#f3f4f5f2 30% 67%,transparent 67% 100%);
+  opacity:.96;
+}
+body.battle-active .battle-action-cinematic:after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 0 29.5%,#f18a42 29.5% 30.1%,transparent 30.1% 66.8%,#58b7e5 66.8% 67.35%,transparent 67.35% 100%);
+  opacity:.9;
+}
+body.battle-active .cinematic-heading{
+  position:absolute;left:36%;right:36%;top:15%;bottom:15%;z-index:12;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,1.5vh,16px);
+  padding:clamp(10px,2vw,22px);overflow:hidden;text-align:center;color:#20364a;
+  background:linear-gradient(160deg,#ffffffec,#e9eef2e8);
+  clip-path:polygon(23% 0,100% 0,77% 100%,0 100%);
+  filter:drop-shadow(0 12px 24px #121b2b35);
+  animation:cinematicHeadingIn .42s .06s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes cinematicHeadingIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.battle-active .cinematic-heading span{
+  color:#3987ad;font-size:clamp(8px,1.2vw,13px);font-weight:1000;letter-spacing:.18em;white-space:nowrap;
+  text-shadow:0 1px #fff;
+}
+body.battle-active .cinematic-heading strong{
+  display:block;max-width:100%;color:#1b3044;font-size:clamp(14px,2.4vw,28px);font-weight:1000;line-height:1.3;
+  text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px #fff;
+}
+body.battle-active .cinematic-duel{
+  position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;max-width:none;margin:0;
+}
+body.battle-active .cinematic-duel.solo{display:block;max-width:none}
+body.battle-active .cinematic-person{
+  position:absolute;top:0;bottom:0;width:69%;height:100%;min-width:0;min-height:0;
+  display:block;overflow:visible;color:#fff;text-align:center;
+}
+body.battle-active .cinematic-actor{left:-2%;z-index:3;animation:cinematicActorIn .38s cubic-bezier(.16,.8,.22,1) both}
+body.battle-active .cinematic-main-target{right:-2%;z-index:4;animation:cinematicTargetIn .42s cubic-bezier(.16,.8,.22,1) both}
+@keyframes cinematicActorIn{from{opacity:0;transform:translateX(-7vw)}to{opacity:1;transform:translateX(0)}}
+@keyframes cinematicTargetIn{from{opacity:0;transform:translateX(7vw)}to{opacity:1;transform:translateX(0)}}
+body.battle-active .cinematic-portrait{
+  position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;overflow:hidden;
+  border:0;border-radius:0;background:#f1f3f4;box-shadow:none;
+}
+body.battle-active .cinematic-actor .cinematic-portrait{clip-path:polygon(0 0,100% 0,77% 100%,0 100%)}
+body.battle-active .cinematic-main-target .cinematic-portrait{clip-path:polygon(23% 0,100% 0,100% 100%,0 100%)}
+body.battle-active .cinematic-portrait img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;
+  mix-blend-mode:multiply;filter:drop-shadow(0 10px 15px #07162642);
+}
+body.battle-active .cinematic-actor .cinematic-portrait img{object-position:58% 42%}
+body.battle-active .cinematic-main-target .cinematic-portrait img{object-position:45% 42%}
+body.battle-active .cinematic-person>strong{
+  position:absolute;left:12%;right:12%;bottom:calc(5.5% + env(safe-area-inset-bottom));z-index:8;
+  display:block;max-width:76%;margin:0 auto;padding:5px 10px;overflow:hidden;
+  color:#fff;font-size:clamp(11px,1.5vw,17px);font-weight:1000;letter-spacing:.06em;
+  text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 8px #081525,0 0 16px #081525;
+}
+body.battle-active .cinematic-actor>strong{left:8%;right:auto}
+body.battle-active .cinematic-main-target>strong{left:auto;right:8%}
+body.battle-active .cinematic-arrow{
+  position:absolute;left:50%;top:50%;z-index:14;display:grid;place-items:center;
+  width:clamp(30px,4.5vw,58px);height:clamp(30px,4.5vw,58px);border:2px solid #f6f7f8;
+  border-radius:50%;background:linear-gradient(145deg,#f5b45f,#d97830);box-shadow:0 5px 22px #15243965;
+  color:#fff;font-size:clamp(15px,2vw,24px);transform:translate(-50%,-50%);
+}
+body.battle-active .cinematic-target-zone{
+  position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;z-index:4;
+}
+body.battle-active .cinematic-target-zone .cinematic-main-target{position:absolute;inset:0 auto 0 0;width:100%;height:100%}
+body.battle-active .cinematic-target-zone.has-subs .cinematic-main-target{width:100%}
+body.battle-active .cinematic-target-zone.has-subs .cinematic-main-target .cinematic-portrait{clip-path:polygon(23% 0,100% 0,100% 100%,0 100%)}
+body.battle-active .cinematic-target-zone.has-subs .cinematic-main-target>strong{right:20%;max-width:60%}
+body.battle-active .cinematic-sub-targets{
+  position:absolute;right:2.5%;top:25%;bottom:23%;z-index:15;width:clamp(48px,10vw,116px);
+  display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1vh,12px);min-width:0;min-height:0;
+}
+body.battle-active .cinematic-sub-target{
+  position:relative;display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:0;padding:3px 2px;overflow:hidden;border:1px solid #fff;border-radius:6px;
+  background:#edf0f2eF;color:#294b65;box-shadow:0 4px 15px #101b2b55;
+  clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);
+}
+body.battle-active .cinematic-sub-target img{
+  display:block;width:100%;height:calc(100% - 18px);min-height:0;object-fit:cover;object-position:center 24%;mix-blend-mode:multiply;
+}
+body.battle-active .cinematic-sub-target span{max-width:100%;overflow:hidden;font-size:clamp(6px,.75vw,9px);font-weight:1000;text-overflow:ellipsis;white-space:nowrap}
+body.battle-active .cinematic-sub-target small{font-size:6px;font-weight:1000;letter-spacing:.12em;color:#287da8}
+body.battle-active .cinematic-caption{
+  position:absolute;left:15%;right:15%;bottom:calc(1.5% + env(safe-area-inset-bottom));z-index:18;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-height:0;padding:3px 8px;
+  border:0;border-radius:0;background:transparent;color:#f6f8fa;font-size:clamp(7px,.9vw,10px);
+  text-shadow:0 2px 8px #0b1728,0 0 12px #0b1728;
+}
+body.battle-active .cinematic-caption b{color:#fff;font-size:clamp(9px,1.1vw,13px)}
+body.battle-active .cinematic-caption-arrow{color:#ffcf8a;font-weight:1000}
+body.battle-active .cinematic-caption small{color:#d8eff8;font-weight:900}
+body.battle-active .cinematic-solo-mark{display:none}
+body.battle-active .cinematic-duel.solo .cinematic-actor{left:14%;width:72%;z-index:3}
+body.battle-active .cinematic-duel.solo .cinematic-actor .cinematic-portrait{clip-path:polygon(18% 0,88% 0,100% 100%,0 100%)}
+body.battle-active .cinematic-duel.solo .cinematic-actor .cinematic-portrait img{object-position:center 38%}
+body.battle-active .cinematic-duel.solo .cinematic-heading{top:10%;bottom:10%}
 @media(max-width:760px){
-  body.battle-active .battle-action-cinematic{inset:2px;gap:3px;padding:5px;border-radius:12px}
-  body.battle-active .cinematic-heading{gap:5px}
-  body.battle-active .cinematic-heading span{padding:3px 5px;font-size:6px}
-  body.battle-active .cinematic-heading strong{font-size:10px}
-  body.battle-active .cinematic-duel{grid-template-columns:minmax(0,.88fr) 21px minmax(0,1.12fr);gap:4px}
-  body.battle-active .cinematic-arrow{width:20px;height:20px;font-size:10px}
-  body.battle-active .cinematic-portrait{height:calc(100% - 17px);border-radius:7px}
-  body.battle-active .cinematic-person>strong{font-size:7px}
-  body.battle-active .cinematic-target-zone.has-subs{grid-template-columns:minmax(0,1fr) minmax(34px,.33fr);gap:3px}
-  body.battle-active .cinematic-sub-targets{gap:3px}
-  body.battle-active .cinematic-sub-target{padding:2px;border-radius:5px}
+  body.battle-active .cinematic-heading{left:34%;right:34%;top:18%;bottom:18%;gap:6px;padding:7px 5px}
+  body.battle-active .cinematic-heading span{font-size:7px;letter-spacing:.1em}
+  body.battle-active .cinematic-heading strong{font-size:clamp(11px,3.4vw,16px);line-height:1.25}
+  body.battle-active .cinematic-person{width:73%}
+  body.battle-active .cinematic-actor{left:-8%}
+  body.battle-active .cinematic-main-target{right:-8%}
+  body.battle-active .cinematic-portrait img{object-position:center 40%}
+  body.battle-active .cinematic-actor .cinematic-portrait img{object-position:58% 40%}
+  body.battle-active .cinematic-main-target .cinematic-portrait img{object-position:44% 40%}
+  body.battle-active .cinematic-person>strong{bottom:calc(6% + env(safe-area-inset-bottom));font-size:9px;padding:3px 5px}
+  body.battle-active .cinematic-sub-targets{right:1%;top:31%;bottom:25%;width:clamp(38px,12vw,58px);gap:4px}
+  body.battle-active .cinematic-sub-target{padding:2px 1px;border-radius:4px}
   body.battle-active .cinematic-sub-target span{font-size:5px}
   body.battle-active .cinematic-sub-target small{font-size:4px}
-  body.battle-active .cinematic-caption{gap:2px 4px;min-height:16px;padding:2px 4px;font-size:6px}
+  body.battle-active .cinematic-caption{left:8%;right:8%;bottom:calc(1% + env(safe-area-inset-bottom));gap:2px 5px;font-size:6px}
   body.battle-active .cinematic-caption b{font-size:7px}
   body.battle-active .cinematic-caption small{font-size:5px}
+  body.battle-active .cinematic-arrow{width:25px;height:25px;font-size:12px}
+  body.battle-active .cinematic-duel.solo .cinematic-actor{left:8%;width:84%}
 }
 @media(max-width:390px){
-  body.battle-active .cinematic-duel{grid-template-columns:minmax(0,.82fr) 17px minmax(0,1.18fr);gap:2px}
-  body.battle-active .cinematic-target-zone.has-subs{grid-template-columns:minmax(0,1fr) minmax(29px,.3fr);gap:2px}
-  body.battle-active .cinematic-heading strong{font-size:9px}
+  body.battle-active .cinematic-heading{left:33%;right:33%;top:21%;bottom:21%}
+  body.battle-active .cinematic-heading strong{font-size:11px}
+  body.battle-active .cinematic-person{width:78%}
+  body.battle-active .cinematic-sub-targets{width:38px}
 }
-@media(prefers-reduced-motion:reduce){body.battle-active .battle-action-cinematic{animation:none!important}}
-
+@media(orientation:landscape) and (max-height:560px){
+  body.battle-active .cinematic-heading{left:39%;right:39%;top:13%;bottom:13%}
+  body.battle-active .cinematic-person{width:52%}
+  body.battle-active .cinematic-sub-targets{top:23%;bottom:22%;width:clamp(42px,7vw,82px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body.battle-active .battle-action-cinematic,body.battle-active .cinematic-heading,
+  body.battle-active .cinematic-actor,body.battle-active .cinematic-main-target{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1868,6 +1956,8 @@ function renderBattle(){const b=app.battle;if(!b)return;renderTurnTimeline();con
   renderCommandArea();}
 function renderBattleCinematic(cue){
   const host=$("#battleActionCinematic");if(!host)return;
+  // Move the visual layer to body so the full-screen cut-in is not clipped by battle-board.
+  if(host.parentElement!==document.body)document.body.appendChild(host);
   const actor=cue?.showCinematic&&cue.actorUid?findUnit(cue.actorUid):null;
   if(!actor){host.hidden=true;host.setAttribute("aria-hidden","true");host.innerHTML="";return;}
   const mainTargetId=cue.cinematicMainTargetUid||cue.targetUid||null;
