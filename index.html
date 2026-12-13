@@ -1561,7 +1561,7 @@ const STUDENT_CONTENT = {
       {id:"yuuka_shot",name:"ロジック&リーズン",tags:["行動","Atk"],target:"enemy",cost:{mystery:10,ammoMax:3,ammoMin:1},description:"弾丸を最大3消耗(最低1)。選択した相手キャラクター一体に爆発属性15×消耗数で連続攻撃。3回全て攻撃に成功したなら、神秘5獲得。連続攻撃時、マッチは攻撃回数分纏めて行う。",effect:"yuukaShot",shooting:true},
       {id:"yuuka_qed",name:"Q.E.D",tags:["行動"],target:"none",cost:{mysteryRule:"qed"},description:"神秘を10消耗。残り神秘が10以上なら10になるまで消耗。消耗値×2だけバリアを得る。バリアは体力減少時に代わりに数値を減少させる。",effect:"yuukaQed"},
       {id:"yuuka_iff",name:"I.F.F",tags:["支援行動","Atk"],target:"enemy",cost:{ammo:6,mysteryAll:true},description:"弾丸を6消耗(消耗できなければパッシブによっても発動しない)。弾丸を消耗したなら選択した相手一人に貫通属性10×6で連続攻撃。「計算通り」が4なら全て消耗して選択した相手に爆発属性30で攻撃。神秘を全て消耗し、このスキルで与えるダメージ+(消耗値×0.5%)。",effect:"yuukaIff"},
-      {id:"yuuka_sup",name:"S.U.P",tags:["支援行動"],target:"none",maxUses:1,cost:{},description:"このターンの行動開始時、保有する弾丸を全て消耗\n行動指定された前衛キャラクターに消耗値×1.5のバリアを付与(最大30)\n─この効果で付与したバリアはターン終了時に消滅。\nターン終了時、弾丸を最大まで獲得する。",effect:"yuukaSup"}
+      {id:"yuuka_sup",name:"S.U.P",tags:["支援行動"],target:"none",maxUses:1,cost:{},description:"このスキル使用時、保有する弾丸を全て消耗\n行動指定された前衛キャラクターに消耗値×1.5のバリアを付与(最大30)\n─この効果で付与したバリアはターン終了時に消滅。\nターン終了時、弾丸を最大まで獲得する。",effect:"yuukaSup"}
     ]
   },
   koyuki:{
@@ -1570,9 +1570,9 @@ const STUDENT_CONTENT = {
     passiveName:"ミラクルを信じてますか？／はっちゃ！",passiveDescription:"ターン終了時、神秘を全て消耗して(消耗値/10)人のランダムな味方に次のターン「基本防御数値増加」を消耗値/5だけ付与。神秘の消耗量が10なら「こんな時のために」を1獲得する。\n攻撃的中時、対象生徒の爆発防御率が100%以下なら「耐性弱化─爆発」を1付与する。ターン開始時「こんな時のために」が3なら「バーン！」を獲得する。",
     skills:[
       {id:"koyuki_shot",name:"マリ・ガン",tags:["行動","Atk"],target:"enemy",cost:{ammoMax:5,ammoOptional:true},description:"弾丸を最大5消耗(消耗できなくても発動)。選択した相手キャラクター一体を爆発属性10×消耗数で連続攻撃。ターン終了時、弾丸が0なら最大まで獲得する。",effect:"koyukiShot",shooting:true},
-      {id:"koyuki_tricky",name:"トリッキーな変数",tags:["行動","Atk"],target:"enemyFront",cost:{mystery:10,mysteryExact:true},description:"神秘が10なら使用可能。指定した前衛1人をメイン、ランダムな敵1人をサブターゲットとして爆発属性15で攻撃。複数対象攻撃は一人のメインターゲットとそれ以外のサブターゲットを指定して攻撃し、マッチはメインターゲットのみが発生させられる。(ただし、サブターゲットも回避は可能)",effect:"koyukiTricky"},
-      {id:"koyuki_chaos",name:"カオス理論",tags:["行動","Atk"],target:"enemyBack",cost:{mystery:20,mysteryExact:true},description:"神秘が20なら使用可能。指定した後衛1人をメイン、ランダムな後衛1人をサブターゲットとして爆発属性30で攻撃。",effect:"koyukiChaos"},
-      {id:"koyuki_dokkaan",name:"ドッカーン",tags:["行動","Atk"],target:"enemy",cost:{mystery:30,mysteryExact:true},description:"神秘が30なら使用可能。指定した敵1人をメイン、ランダムな前衛1人と後衛一人をサブターゲットとして爆発属性50で攻撃。",effect:"koyukiDokkaan"}
+      {id:"koyuki_tricky",name:"トリッキーな変数",tags:["行動","Atk"],target:"enemyFront",cost:{mysteryCheck:10,mysteryExact:true},description:"神秘が10なら使用可能(神秘は消耗しない)。指定した前衛1人をメイン、ランダムな敵1人をサブターゲットとして爆発属性15で攻撃。複数対象攻撃は一人のメインターゲットとそれ以外のサブターゲットを指定して攻撃し、マッチはメインターゲットのみが発生させられる。(ただし、サブターゲットも回避は可能)",effect:"koyukiTricky"},
+      {id:"koyuki_chaos",name:"カオス理論",tags:["行動","Atk"],target:"enemyBack",cost:{mysteryCheck:20,mysteryExact:true},description:"神秘が20なら使用可能(神秘は消耗しない)。指定した後衛1人をメイン、ランダムな後衛1人をサブターゲットとして爆発属性30で攻撃。",effect:"koyukiChaos"},
+      {id:"koyuki_dokkaan",name:"ドッカーン",tags:["行動","Atk"],target:"enemy",cost:{mysteryCheck:30,mysteryExact:true},description:"神秘が30なら使用可能(神秘は消耗しない)。指定した敵1人をメイン、ランダムな前衛1人と後衛一人をサブターゲットとして爆発属性50で攻撃。",effect:"koyukiDokkaan"}
     ]
   },
   noa:{
@@ -1603,7 +1603,7 @@ const CONTENT_EFFECTS = {
   yuukaShot(ctx){const n=ctx.reserve.ammo;ctx.api.log(`${ctx.unit.name}「ロジック&リーズン」弾丸${n}発。`);const result=ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:Array.from({length:n},()=>15),skill:"ロジック&リーズン"});if(n===3&&result.hits===3)ctx.api.gainMystery(ctx.unit,5,"3回全て的中");},
   yuukaQed(ctx){const amount=ctx.reserve.mystery*2;ctx.api.addBarrier(ctx.unit,amount);ctx.api.log(`${ctx.unit.name}は神秘${ctx.reserve.mystery}を消耗し、バリア${amount}を得た。`,"good");queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"バリア展開",detail:`${ctx.unit.name}にバリア +${amount}。`,mark:"盾",floatText:`+${amount} バリア`,floatKind:"barrier",duration:350});},
   yuukaIff(ctx){const calc=ctx.api.getStack(ctx.unit,"calculation");const spent=ctx.reserve.mystery;const boost=1+spent*.005;if(calc>=4){ctx.api.removeStack(ctx.unit,"calculation",4);ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[30],bonus:boost,skill:"I.F.F"});}else{ctx.api.attack(ctx.unit,ctx.target,{attribute:"pierce",hits:Array(6).fill(10),bonus:boost,skill:"I.F.F"});}ctx.api.log(`I.F.F：神秘${spent}消耗、与ダメージ倍率 ${(boost*100).toFixed(1)}%。`);},
-  yuukaSup(ctx){ctx.unit.supPending=true;ctx.api.log(`${ctx.unit.name}はS.U.Pを準備。このターンの行動開始時に弾丸を消耗し、前衛へバリアを展開する。`,"good");queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"S.U.P 準備",detail:"このターンの行動開始時、弾丸を消耗して行動指定された前衛へバリアを付与。",mark:"SUP",duration:380});},
+  yuukaSup(ctx){ctx.unit.supPending=true;ctx.api.log(`${ctx.unit.name}はS.U.Pを使用。直ちに弾丸を消耗し、行動指定された前衛へバリアを展開する。`,"good");queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"S.U.P 発動",detail:"使用時に弾丸を消耗し、行動指定された前衛へバリアを付与。",mark:"SUP",duration:380});resolveSupOnUse();},
   koyukiShot(ctx){const n=ctx.reserve.ammo;const burn=ctx.api.getStack(ctx.unit,"burn")>0;const hits=Array.from({length:n},()=>10);if(n>0)ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits,skill:"マリ・ガン"});else ctx.api.log("マリ・ガン：弾丸がないため通常攻撃は発生しない。");ctx.unit.koyukiShotUsed=true;ctx.api.log(`マリ・ガン：弾丸${n}発を消耗。`);if(burn){ctx.api.removeStack(ctx.unit,"burn",1);ctx.api.log("「バーン！」を消費。追加スキル「一人だと思いましたか！？」を発動。","good");ctx.api.koyukiSpecial(ctx.unit);}},
   koyukiTricky(ctx){ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[15],skill:"トリッキーな変数",subTargets:ctx.api.randomTargets(ctx.unit.side===0?1:0,"any",[ctx.target.uid])});},
   koyukiChaos(ctx){ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[30],skill:"カオス理論",subTargets:ctx.api.randomTargets(ctx.unit.side===0?1:0,"back",[ctx.target.uid])});},
@@ -1630,9 +1630,13 @@ const CONTENT_EFFECTS = {
     const enemies=ctx.api.team(ctx.unit.side===0?1:0).filter(x=>ctx.api.getStack(x,"recordComplete")>0);
     if(!enemies.length){ctx.api.log("「記録完了」を保有する敵がいないため、効果は発動しない。","muted");return;}
     for(const enemy of enemies){ctx.api.addStack(enemy,"damageTaken",5);ctx.api.log(`${enemy.name}に「被ダメージ率増加」5を付与。`,"good");}
-    for(const ally of ctx.api.team(ctx.unit.side)){ctx.api.addStack(ally,"rationality",1);}
+    const allies=ctx.api.team(ctx.unit.side);
+    for(const ally of allies){ctx.api.addStack(ally,"rationality",1);}
     ctx.api.log("味方全体に「合理性」1を付与。","good");
-    queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"記録完了への追撃",detail:`記録完了の敵${enemies.length}人に被ダメージ率増加5。味方全体に合理性1。`,mark:"記",floatText:"合理性 +1",floatKind:"good",duration:360});
+    const mainDebuff=enemies[0];
+    queueVisualCue({actor:ctx.unit,target:mainDebuff,kind:"good",title:"被ダメージ率増加 付与",detail:`「記録完了」の敵${enemies.length}人に被ダメージ率増加5を付与。`,mark:"弱",floatText:`被ダメージ +5% ×${enemies.length}`,floatKind:"good",duration:560,cinematicTargetUids:enemies.map(x=>x.uid),cinematicMainTargetUid:mainDebuff.uid,cinematicActionName:"被ダメージ率増加 +5",cinematicCategory:"敵へのデバフ"});
+    const visibleAllies=allies.filter(x=>x.uid!==ctx.unit.uid);
+    queueVisualCue({actor:ctx.unit,target:visibleAllies[0]||ctx.unit,kind:"good",title:"合理性 付与",detail:`味方全体${allies.length}人に「合理性」1を付与。`,mark:"理",floatText:`合理性 +1 ×${allies.length}`,floatKind:"good",duration:560,cinematicTargetUids:allies.map(x=>x.uid),cinematicMainTargetUid:(visibleAllies[0]||ctx.unit).uid,cinematicActionName:"合理性 +1",cinematicCategory:"味方へのバフ"});
   }
 };
 
@@ -1732,6 +1736,7 @@ function getVirtualResources(unit){let mystery=unit.mystery,ammo=unit.ammo;for(c
 function reserveForSkill(unit,skill){const r=getVirtualResources(unit),c=skill.cost||{};let m=0,a=0;
   if(c.mysteryRule==="qed"){if(r.mystery<10)return null;m=r.mystery>=20?r.mystery-10:10;}
   else if(c.mysteryAll){m=r.mystery;}
+  else if(c.mysteryCheck!==undefined){const required=Number(c.mysteryCheck);if(c.mysteryExact?r.mystery!==required:r.mystery<required)return null;}
   else if(c.mystery){m=c.mystery;if(c.mysteryExact?r.mystery!==m:r.mystery<m)return null;}
   if(c.ammo){a=c.ammo;if(r.ammo<a)return null;}
   if(c.ammoMax!==undefined){a=Math.min(c.ammoMax,r.ammo);if(c.ammoMin&&a<c.ammoMin&&!c.ammoOptional)return null;}
@@ -1968,18 +1973,18 @@ function processCommandQueue(){const b=app.battle;if(!b)return;
   if(!isP2PBattle()&&unit.side===1){chooseCpuCommand(unit);b.commandIndex++;processCommandQueue();return;}
   b.waitingRemote=false;if(isP2PBattle()&&app.network.role==="host")syncBattleSnapshot();renderBattle();}
 
-function resolveSupAtActionStart(){
+function resolveSupOnUse(){
   const b=app.battle;if(!b)return;
   for(const unit of b.units.filter(u=>u.hp>0&&u.studentId==="yuuka"&&u.supPending)){
     const ammo=unit.ammo;unit.ammo=0;unit.supBarrierAmount=Math.min(30,ammo*1.5);unit.supPending=false;unit.supReload=true;
-    pushLog(`${unit.name}のS.U.P：行動開始時に弾丸${ammo}を全消耗。バリア付与量${unit.supBarrierAmount}。`,`good`);
+    pushLog(`${unit.name}のS.U.P：使用時に弾丸${ammo}を全消耗。バリア付与量${unit.supBarrierAmount}。`,`good`);
     const selection=unit.side===0?b.actionSelection:b.enemyActionSelection;
     const target=findUnit(selection?.front);
     if(target&&target.hp>0&&target.side===unit.side&&target.role==="front"&&unit.supBarrierAmount>0){
       target.barrier+=unit.supBarrierAmount;
       target.supBarrierRemaining=(target.supBarrierRemaining||0)+unit.supBarrierAmount;
       pushLog(`${unit.name}のS.U.P：${target.name}（前衛）に一時バリア${unit.supBarrierAmount}を付与。`,`good`);
-      queueVisualCue({actor:unit,target,kind:"good",title:"S.U.P バリア展開",detail:`${target.name}にバリア +${unit.supBarrierAmount}。ターン終了時に消滅。`,mark:"SUP",floatText:`バリア +${unit.supBarrierAmount}`,floatKind:"barrier",duration:480});
+      queueVisualCue({actor:unit,target,kind:"good",title:"S.U.P バリア展開",detail:`${target.name}にバリア +${unit.supBarrierAmount}。ターン終了時に消滅。`,mark:"SUP",floatText:`バリア +${unit.supBarrierAmount}`,floatKind:"barrier",duration:480,cinematicTargetUids:[target.uid],cinematicMainTargetUid:target.uid,cinematicActionName:"S.U.P バリア展開",cinematicCategory:"味方への支援"});
     }else{
       pushLog(`${unit.name}のS.U.P：行動指定された前衛が不在のため、バリアは付与されなかった。`,`muted`);
       queueVisualCue({actor:unit,target:unit,kind:"phase",title:"S.U.P 発動",detail:"弾丸を全消耗。付与対象の前衛がいないためバリアは発生しない。",mark:"SUP",duration:360});
@@ -1989,8 +1994,6 @@ function resolveSupAtActionStart(){
 }
 
 async function executeRoundActions(){const b=app.battle;b.phase="行動開始";b.visualEvents=[];b.visibleLogCount=b.log.length;b.log.unshift({text:`── 第${b.turn}ターン：行動開始 ──`,kind:"phase"});
-  // S.U.P は行動開始時に弾丸を消耗し、このターンの行動指定で選ばれた前衛へ一時バリアを付与する。
-  resolveSupAtActionStart();
   const actions=[];for(const unit of b.units)for(let i=0;i<unit.queue.length;i++)actions.push({unit,q:unit.queue[i],order:i,seq:actions.length});
   actions.sort((a,c)=>{
     const sa=student(a.unit).skills.find(x=>x.id===a.q.skillId),sc=student(c.unit).skills.find(x=>x.id===c.q.skillId);
@@ -2000,8 +2003,6 @@ async function executeRoundActions(){const b=app.battle;b.phase="行動開始";b
   // Build the visible action order before execution. Triggered follow-ups are inserted later by their effects.
   b.actionTimeline=actions.map((item,index)=>{const sk=student(item.unit).skills.find(x=>x.id===item.q.skillId);const id=uid();item.q.timelineId=id;return {id,unitUid:item.unit.uid,skillId:item.q.skillId,skillName:sk?.name||item.q.skillId,tags:[...(item.q.tags||sk?.tags||[])],status:"planned",isFollowup:false,order:index};});
   b.activeTimelineItemId=null;renderBattle();
-  // 行動開始時効果（S.U.P など）を、最初の行動演出より先に独立して見せる。
-  if(b.visualEvents.length)await playVisualEvents();
   let ended=false;
   for(let index=0;index<actions.length;index++){
     const item=actions[index];if(item.unit.hp<=0){const skipped=b.actionTimeline.find(x=>x.id===item.q.timelineId);if(skipped)skipped.status="skipped";continue;}
@@ -2168,7 +2169,7 @@ function getUnitEffectEntries(unit){
     const sup=Math.min(Number(unit.supBarrierRemaining)||0,Number(unit.barrier)||0);
     entries.push({group:"付与中",name:"バリア",value:String(unit.barrier),description:`体力へのダメージより先に減少します。${sup>0?`うちS.U.P.による一時バリアは${sup}で、ターン終了時に消滅します。`:""}`,pending:false});
   }
-  if(unit.supPending)entries.push({group:"発動待ち",name:"S.U.P. 準備中",value:"発動待ち",description:"このターンの行動開始時に弾丸を全て消耗し、行動指定された前衛キャラクターへバリアを付与します。",pending:true});
+  if(unit.supPending)entries.push({group:"発動待ち",name:"S.U.P. 準備中",value:"発動待ち",description:"S.U.P使用時に弾丸を全て消耗し、行動指定された前衛キャラクターへバリアを付与します。",pending:true});
   if(unit.supReload)entries.push({group:"発動待ち",name:"S.U.P. 弾丸補充",value:"ターン終了時",description:"ターン終了時に弾丸を最大まで補充する予定です。",pending:true});
   if((Number(unit.nextTurnDefenseUp)||0)>0)entries.push({group:"次ターン付与予定",name:"基本防御数値増加",value:`+${unit.nextTurnDefenseUp}`,description:"次のターン開始時にこの生徒へ付与されます。",pending:true});
   if((Number(unit.nextTurnDamageTaken)||0)>0)entries.push({group:"次ターン付与予定",name:"被ダメージ率増加",value:`+${unit.nextTurnDamageTaken}`,description:"次のターン開始時にこの生徒へ付与されます。",pending:true});
@@ -2848,7 +2849,7 @@ function registerTriggeredAction(unit,skillName,tags,detail=""){
 }
 function finishTriggeredAction(ticket){if(!ticket||!app.battle)return;app.battle.activeTimelineItemId=ticket.previousActiveId;renderBattle();}
 
-function skillCostText(s,unit){const r=reserveForSkill(unit,s);if(!r)return "使用不可";const bits=[];if(r.mystery)bits.push(`神秘${r.mystery}`);if(r.ammo)bits.push(`弾丸${r.ammo}`);return bits.length?bits.join("／"):"消費なし";}
+function skillCostText(s,unit){const r=reserveForSkill(unit,s);if(!r)return "使用不可";const bits=[];const check=s.cost?.mysteryCheck;if(check!==undefined)bits.push(`神秘条件 ${check}（消費なし）`);if(r.mystery)bits.push(`神秘${r.mystery}消費`);if(r.ammo)bits.push(`弾丸${r.ammo}消費`);return bits.length?bits.join("／"):"消費なし";}
 function escapeHtml(str){return String(str).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);}
 
 /* ----------------------------- HOME UI ----------------------------- */
