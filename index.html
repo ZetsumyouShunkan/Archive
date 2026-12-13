@@ -1206,6 +1206,21 @@ body.battle-active .battle-action-cinematic.cx-intro{animation:cxWash .7s ease-o
 @media(max-width:390px){.cx-head{left:21%;right:21%;}.cx-cat{font-size:7px}.cx-name{font-size:12px}.cx-plate{bottom:calc(7% + env(safe-area-inset-bottom));}.cx-foot{line-height:1.2}}
 @media(prefers-reduced-motion:reduce){body.battle-active .battle-action-cinematic,body.battle-active .battle-action-cinematic *,body.battle-active .battle-action-cinematic *:before,body.battle-active .battle-action-cinematic *:after{animation:none!important;transition:none!important}}
 
+
+/* ================= LIVE ACTION RESERVATIONS ================= */
+.unit-reservations{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0;max-height:38px;overflow:hidden;margin-top:5px;padding-top:4px;border-top:1px dashed #d5e2eb}
+.unit-reservation-label{flex:none;font-size:7px;font-weight:1000;letter-spacing:.04em;color:#688398}
+.unit-reservation-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;min-width:0;padding:3px 5px;border:1px solid #b9d8e9;border-radius:5px;background:linear-gradient(135deg,#eaf7ff,#f7fcff);color:#286486;font-size:7px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit-reservation-chip>b{flex:none;display:grid;place-items:center;width:12px;height:12px;border-radius:4px;background:#4b9fc7;color:#fff;font-size:7px}
+.unit-reservation-chip small{min-width:0;color:#6e899b;font-size:6px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.unit-reservation-chip.pending{border-style:dashed;border-color:#d7ad58;background:#fff8e9;color:#94651d}
+.unit-reservation-chip.pending>b{background:#c38b2b}
+.unit-reservation-chip.enemy-revealed{border-color:#e1b1a4;background:linear-gradient(135deg,#fff0eb,#fffaf8);color:#a24e42}
+.unit-reservation-chip.enemy-revealed>b{background:#bf7162}
+.timeline-row.enemy-revealed{border-color:#dfb4a8;background:linear-gradient(110deg,#fff4f0,#fffdfc)}
+.timeline-row.enemy-revealed .timeline-state{color:#a65e51}
+@media(max-width:650px){.unit-reservations{gap:2px;max-height:31px;margin-top:3px;padding-top:3px}.unit-reservation-label{font-size:6px}.unit-reservation-chip{padding:2px 3px;font-size:6px;gap:2px}.unit-reservation-chip>b{width:10px;height:10px;font-size:6px}.unit-reservation-chip small{font-size:5px}}
+
 </style>
 </head>
 <body>
@@ -1815,7 +1830,17 @@ async function executeRoundActions(){const b=app.battle;b.phase="行動開始";b
     await playVisualEvents();
     if(timelineItem)timelineItem.status="done";b.activeTimelineItemId=null;renderBattle();
     if(checkBattleEnd()){ended=true;break;}
-    if(index<actions.length-1&&!b.skipVisuals){const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);await wait(220*speed);}
+    if(index<actions.length-1&&!b.skipVisuals){
+      const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);
+      // 連撃・同一スキル内のヒット演出はplayVisualEvents内で連続させ、
+      // 次の予約スキルへ移る境界だけカットインを閉じて明確な間を作る。
+      const fadeMs=(typeof CUT_IN!=="undefined"?CUT_IN.fadeMs:420);
+      const gapMs=(typeof CUT_IN!=="undefined"?CUT_IN.skillGapMs:260);
+      if(typeof CX!=="undefined"&&CX.visible&&typeof cxHide==="function"){
+        cxHide(false);
+        await wait((fadeMs+gapMs)*speed);
+      }else await wait(gapMs*speed);
+    }
   }
   if(ended){renderBattle();return;}
   b.phase="行動終了";b.activeTimelineItemId=null;renderBattle();
@@ -1950,13 +1975,25 @@ function unitCardHtml(u){const batt=app.battle;const cue=batt?.visual;const show
   if(batt?.phase==="指揮"&&batt.pendingSkillId){const cur=findUnit(batt.currentCommandUid),sk=cur&&student(cur).skills.find(s=>s.id===batt.pendingSkillId);if(sk&&currentSkillTargetOk(sk,cur,u))classes+=" targetable";}
   const statuses=[];for(const [id,val] of Object.entries(u.statuses)){if(val.value>0)statuses.push(`${EFFECT_CATALOG[id]?.name||id}${val.value>1?` ${val.value}`:""}`);}
   let fxFloat="";if(cue?.targetUid===u.uid&&cue.floatText)fxFloat=`<span class="fx-float ${cue.floatKind||""}">${escapeHtml(cue.floatText)}</span>`;
+  const activeCommander=batt?.phase==="指揮"?findUnit(batt.currentCommandUid):null;
+  const revealSlowerEnemy=batt?.phase==="指揮"&&activeCommander?.side===localSide()&&u.side!==localSide()&&u.speed<activeCommander.speed;
+  const canShowQueue=batt?.phase==="指揮"&&(u.side===localSide()||revealSlowerEnemy);
+  const reservations=canShowQueue?(u.queue||[]).map((q,i)=>{
+    const sk=student(u).skills.find(x=>x.id===q.skillId);const target=findUnit(q.targetUid);
+    const label=sk?.name||q.skillId||"予約行動";
+    const targetLabel=target?` → ${target.name}`:(sk?.target==="none"?"":" → 対象選択") ;
+    return `<span class="unit-reservation-chip ${revealSlowerEnemy?"enemy-revealed":""}" title="${escapeHtml(label+targetLabel)}"><b>${i+1}</b>${escapeHtml(label)}${targetLabel?`<small>${escapeHtml(targetLabel)}</small>`:""}</span>`;
+  }).join(""):"";
+  const pendingSkill=isCommanding&&batt.pendingSkillId?student(u).skills.find(x=>x.id===batt.pendingSkillId):null;
+  const reservationMarkup=(reservations||pendingSkill)?`<div class="unit-reservations" aria-label="予約した行動">${reservations?`<span class="unit-reservation-label">予約</span>${reservations}`:""}${pendingSkill?`<span class="unit-reservation-chip pending"><b>…</b>${escapeHtml(pendingSkill.name)}<small>対象選択中</small></span>`:""}</div>`:"";
   const phaseBadge=isCommanding?'<span class="unit-badge">指揮中</span>':actionRole?`<span class="unit-badge">${u.role==="front"?"前衛":"後衛"}・行動選択</span>`:isSelected?'<span class="unit-badge">行動</span>':cue?.actorUid===u.uid?'<span class="unit-badge">実行中</span>':u.side!==localSide()?'<span class="unit-badge enemy">相手</span>':'';
-  return `<button class="${classes}" data-unit="${u.uid}" ${dead?"disabled":""} aria-pressed="${actionRole||isCommanding?"true":"false"}" aria-label="${u.name} ${isCommanding?"指揮中":actionRole?"行動選択中":""} HP ${shown.hp}/${u.maxHp}">
+  return `<button class="${classes}" data-unit="${u.uid}" ${dead?"disabled":""} aria-pressed="${actionRole||isCommanding?"true":"false"}" aria-label="${escapeHtml(u.name)} ${isCommanding?"指揮中":actionRole?"行動選択中":""} HP ${shown.hp}/${u.maxHp}">
     ${phaseBadge}
-    ${fxFloat}<div class="unit-top"><div class="unit-avatar"><img src="${studentSprite(u.studentId)}" alt=""></div><div class="unit-ident"><strong>${u.name}</strong><small>${u.role==="front"?"前衛":"後衛"} / 速${u.speed}</small></div></div>
+    ${fxFloat}<div class="unit-top"><div class="unit-avatar"><img src="${studentSprite(u.studentId)}" alt=""></div><div class="unit-ident"><strong>${escapeHtml(u.name)}</strong><small>${u.role==="front"?"前衛":"後衛"} / 速${u.speed}</small></div></div>
     <div class="unit-meters"><div class="meter-label"><span>HP ${shown.hp}/${u.maxHp}</span><span>盾 ${shown.barrier}</span></div><div class="meter hp"><span style="width:${hpPct}%"></span></div></div>
     <div class="unit-stats"><span class="mini-stat myst">神秘 ${shown.mystery}/${u.maxMystery}</span><span class="mini-stat">弾 ${shown.ammo}/${u.maxAmmo}</span>${shown.barrier?`<span class="mini-stat barrier">バリア ${shown.barrier}</span>`:""}</div>
-    ${statuses.length?`<div class="unit-stats">${statuses.slice(0,3).map(s=>`<span class="mini-stat">${s}</span>`).join("")}</div>`:""}
+    ${statuses.length?`<div class="unit-stats">${statuses.slice(0,3).map(s=>`<span class="mini-stat">${escapeHtml(s)}</span>`).join("")}</div>`:""}
+    ${reservationMarkup}
   </button>`;}
 function renderBattle(){const b=app.battle;if(!b)return;renderTurnTimeline();const mine=localSide(),foe=mine===0?1:0;$("#phasePill").textContent=`第${b.turn}ターン｜${b.phase}`;$("#battleTitle").textContent=b.result?(b.result==="win"?"戦闘勝利":"戦闘敗北"):"模擬戦";$("#battleSubtitle").textContent=`${isP2PBattle()?"P2P対戦":app.mode==="training"?"トレーニング":"コレクト"} / ${app.battleType==="basic"?"基本戦闘":"総力戦"}`;
   $("#enemyTeamTitle").textContent=isP2PBattle()?"相手チーム":"CPUチーム";$("#enemyTeamCount").textContent=`生存 ${aliveTeam(foe).length}/${b.units.filter(u=>u.side===foe).length}`;$("#allyTeamCount").textContent=`生存 ${aliveTeam(mine).length}/${b.units.filter(u=>u.side===mine).length}`;
@@ -1984,6 +2021,7 @@ const CUT_IN={
         hitSingle:820,hitMulti:440,hitMultiLast:760,down:1050,other:560},
   lingerMs:520,   // 最後の演出のあと、次の演出が来なければ閉じ始めるまでの猶予（＋ 340ms×速度）
   fadeMs:420,     // 閉じるフェードの長さ
+  skillGapMs:260, // 別々の予約スキルの間に設ける、カットインが消えた状態の間
   leaveMs:360,    // 人物入れ替え時、退場側を残す時間
   attr:{explosion:{c:"#ffa63d",c2:"#fff1c4"},pierce:{c:"#8fe6ff",c2:"#ffffff"},mystic:{c:"#c9a3ff",c2:"#fff0ff"}}
 };
@@ -2433,7 +2471,10 @@ function renderTurnTimeline(){
       const unit=findUnit(id);if(!unit)return "";
       const isCurrent=index===b.commandIndex;
       const isDone=index<b.commandIndex;
-      const isHidden=unit.side!==localSide();
+      const activeCommander=findUnit(b.currentCommandUid);
+      // 速度の遅い敵は既に指揮を終えているため、現在指揮中の味方より遅い敵の予約だけ公開する。
+      const revealSlowerEnemy=unit.side!==localSide()&&activeCommander?.side===localSide()&&unit.speed<activeCommander.speed&&!!unit.queue?.length;
+      const isHidden=unit.side!==localSide()&&!revealSlowerEnemy;
       let skillMarkup="";
       if(isHidden){skillMarkup=`<div class="timeline-skills"><span class="timeline-skill"><strong>相手の指揮（非公開）</strong></span></div>`;}
       else if(unit.queue?.length){
@@ -2441,8 +2482,9 @@ function renderTurnTimeline(){
       }else if(isCurrent){skillMarkup='<div class="timeline-skills"><span class="timeline-skill"><strong>スキル選択中…</strong></span></div>';}
       else if(isDone){skillMarkup='<div class="timeline-skills"><span class="timeline-skill"><strong>スキル予約なし／パス</strong></span></div>';}
       else{skillMarkup='<div class="timeline-skills"><span class="timeline-skill"><strong>指揮待ち</strong></span></div>';}
-      const state=unit.hp<=0?"戦闘不能":isCurrent?"指揮中":isDone?"完了":"待機";
-      return `<div class="timeline-row ${isCurrent?"current":""} ${isDone?"done":""}" title="${index+1}番目：${unit.name}／速度${unit.speed}"><span class="timeline-num">${String(index+1).padStart(2,"0")}</span><span class="timeline-person"><strong>${escapeHtml(unit.name)}</strong><small>${unit.role==="front"?"前衛":"後衛"}・速${unit.speed}</small></span>${skillMarkup}<span class="timeline-state">${state}</span></div>`;
+      const state=unit.hp<=0?"戦闘不能":isCurrent?"指揮中":isDone?"指揮済":"待機";
+      const enemyRevealClass=revealSlowerEnemy?"enemy-revealed":"";
+      return `<div class="timeline-row ${isCurrent?"current":""} ${isDone?"done":""} ${enemyRevealClass}" title="${index+1}番目：${unit.name}／速度${unit.speed}${revealSlowerEnemy?"／予約行動を公開":""}"><span class="timeline-num">${String(index+1).padStart(2,"0")}</span><span class="timeline-person"><strong>${escapeHtml(unit.name)}</strong><small>${unit.role==="front"?"前衛":"後衛"}・速${unit.speed}</small></span>${skillMarkup}<span class="timeline-state">${state}</span></div>`;
     }).join("");
     host.innerHTML=`<div class="timeline-head"><strong>指揮順｜速度が遅い順</strong><small>${b.commandIndex||0}/${b.commandOrder?.length||0}人 指揮済</small></div><div class="timeline-list">${rows||'<div class="timeline-empty">指揮順を準備中。</div>'}</div>`;
     return;
