@@ -1745,7 +1745,7 @@ function reserveForSkill(unit,skill){const r=getVirtualResources(unit),c=skill.c
 function tagAllowed(unit,skill){const isActor=unit.selectedThisTurn;const tags=skill.tags||[];if(tags.includes("行動")&&!isActor)return false;if(tags.includes("支援")&&isActor)return false;return true;}
 function getAvailableSkills(unit){return student(unit).skills.filter(s=>tagAllowed(unit,s)&&reserveForSkill(unit,s)!==null&&(!(s.tags||[]).some(t=>t==="Atk"||t==="Def")||!unit.queue.some(q=>q.tags?.some(t=>t==="Atk"||t==="Def")))&&(!(s.maxUses>0)||unit.queue.filter(q=>q.skillId===s.id).length<s.maxUses));}
 function pushLog(text,kind=""){const b=app.battle;if(!b)return;b.log.push({text,kind});if(b.log.length>130)b.log=b.log.slice(-130);}
-function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory="",amount=0,hitIndex=null,hitTotal=null,down=false,attr=null}){
+function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory="",amount=0,hitIndex=null,hitTotal=null,down=false,attr=null,parallelKey=null}){
   const b=app.battle;if(!b)return;
   const snapshot={};for(const u of b.units)snapshot[u.uid]={hp:u.hp,barrier:u.barrier,mystery:u.mystery,ammo:u.ammo};
   b.visualEvents??=[];
@@ -1757,23 +1757,58 @@ function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理
   const actionName=cinematicActionName||(inheritsCinematic?context.actionName:title);
   const category=cinematicCategory||(inheritsCinematic?context.cinematicCategory:"追撃／自動行動");
   b.visualEvents.push({id:uid(),actionId:context?.actionId||null,cinematicActorUid:context?.actorUid||actor?.uid||null,actorUid:actor?.uid||null,targetUid:target?.uid||null,kind,title,detail,floatText,floatKind,mark,duration,snapshot,logIndex:b.log.length,
-    amount,hitIndex,hitTotal,down:!!down,attr:attr||context?.attr||null,cinematicIsAttack:!!context?.isAttack,
+    amount,hitIndex,hitTotal,down:!!down,attr:attr||context?.attr||null,cinematicIsAttack:!!context?.isAttack,parallelKey,
     showCinematic,cinematicTargetUids:[...new Set(targetUids||[])],cinematicMainTargetUid:mainTargetUid,cinematicActionName:actionName,cinematicCategory:category});
 }
 const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
+function buildVisualPlaybackSteps(events){
+  const steps=[],parallel=new Map();
+  for(const ev of events){
+    if(ev.parallelKey){
+      let group=parallel.get(ev.parallelKey);
+      if(!group){group={parallel:true,cues:[]};parallel.set(ev.parallelKey,group);steps.push(group);}
+      group.cues.push(ev);
+    }else steps.push({parallel:false,cues:[ev]});
+  }
+  return steps;
+}
+function composeSimultaneousCue(cues){
+  if(cues.length===1)return cues[0];
+  const first=cues[0],snapshot={...(first.snapshot||{})};
+  // 各対象のHP・バリアは、その対象自身の該当ヒット直後のスナップショットを採用する。
+  // 攻撃処理自体は対象ごとに解決されるため、全スナップショットを単純マージすると
+  // 先に処理された対象だけ最終HPが先行表示されてしまう。
+  for(const item of cues){if(item.targetUid&&item.snapshot?.[item.targetUid])snapshot[item.targetUid]=item.snapshot[item.targetUid];}
+  const targets=[...new Set(cues.map(x=>x.targetUid).filter(Boolean))];
+  const isDown=cues.every(x=>x.down),kind=first.kind;
+  let title=first.title,mark=first.mark,detail=first.detail;
+  if(kind==="hit"){
+    title=isDown?`複数同時撃破・${targets.length}人`:`同時着弾・${targets.length}対象`;
+    mark=isDown?"DOWN":"同時";
+    detail=`${targets.length}人へ同時に${isDown?"撃破演出":"攻撃が命中"}${first.hitIndex?`（${first.hitIndex}撃目）`:""}。`;
+  }else if(kind==="evade"){
+    title=`複数同時回避・${targets.length}人`;mark="回避";detail=`${targets.length}人が同時に攻撃を回避。`;
+  }
+  return {...first,id:first.id,snapshot,title,mark,detail,simultaneousCues:cues,
+    cinematicTargetUids:[...new Set([...(first.cinematicTargetUids||[]),...targets])],
+    cinematicMainTargetUid:first.cinematicMainTargetUid||first.targetUid||targets[0]||null};
+}
 async function playVisualEvents(){
   const b=app.battle;if(!b)return;
   const events=b.visualEvents||[];b.visualEvents=[];
   if(!events.length){b.visual=null;b.visibleLogCount=b.log.length;renderBattle();return;}
   if(b.visibleLogCount===undefined)b.visibleLogCount=b.log.length;
-  for(let i=0;i<events.length;i++){
-    if(app.battle!==b) return;
+  const steps=buildVisualPlaybackSteps(events);
+  for(let i=0;i<steps.length;i++){
+    if(app.battle!==b)return;
     if(b.skipVisuals)break;
-    const ev=events[i];b.visibleLogCount=Math.max(b.visibleLogCount,ev.logIndex||0);b.visual=ev;b.visualProgress={index:i+1,total:events.length};
+    const step=steps[i],cue=composeSimultaneousCue(step.cues);
+    b.visibleLogCount=Math.max(b.visibleLogCount,...step.cues.map(x=>x.logIndex||0));
+    b.visual=cue;b.visualProgress={index:i+1,total:steps.length};
     renderBattle();
-    if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualCue",visual:ev,progress:b.visualProgress,actionTimeline:clone(b.actionTimeline||[])});
+    if(isP2PBattle()&&app.network.role==="host")sendNetworkMessage({type:"visualCue",visual:cue,progress:b.visualProgress,actionTimeline:clone(b.actionTimeline||[])});
     const speed=Number($("#animationSpeed")?.value||app.animationSpeed||1);
-    const duration=cueHoldMs(ev,speed);
+    const duration=Math.max(...step.cues.map(x=>cueHoldMs(x,speed)));
     await wait(duration);
   }
   for(const item of b.actionTimeline||[])if(item.status==="triggered")item.status="done";
@@ -1812,7 +1847,9 @@ function performAttack(attacker,mainTarget,spec){
   const b=app.battle;const previousCinematicContext=b?.actionCinematicContext||null;
   if(b)b.actionCinematicContext={actorUid:attacker.uid,targetUids:targets.map(entry=>entry.unit.uid),mainTargetUid:mainTarget.uid,actionName:skillName,cinematicCategory:previousCinematicContext?.cinematicCategory||"追撃／自動行動",actionId:previousCinematicContext?.actionId||uid(),attr,isAttack:true};
   const restoreCinematic=()=>{if(b)b.actionCinematicContext=previousCinematicContext;};
-  pushLog(`${attacker.name}「${skillName}」攻撃準備。`,"phase");
+  const parallelAttackId=uid(); // 1回のperformAttackを一意に識別。複数の攻撃処理が同じスキル内でも誤結合しない。
+  const simultaneousTargets=targets.length>1;
+  pushLog(`${attacker.name}「${skillName}」攻撃準備。`,`phase`);
   queueVisualCue({actor:attacker,target:mainTarget,kind:"windup",title:"攻撃準備",detail:`${attacker.name} → ${mainTarget.name} ／ ${skillName}`,mark:"準",duration:250});
   let matched=false;
   if(getStack(mainTarget,"matchReady")>0){
@@ -1831,7 +1868,7 @@ function performAttack(attacker,mainTarget,spec){
     const evasion=tryEvade(target,targetAtkValue,entry.main&&matched);
     if(evasion){
       pushLog(`${target.name}が回避。攻撃的中プロセスは発生しない。`,`good`);api.log(`${target.name}は攻撃による体力ダメージなし。`,`good`);
-      queueVisualCue({actor:attacker,target,kind:"evade",title:"攻撃回避",detail:`${target.name}が攻撃を回避。攻撃的中は発生しない。`,mark:"避",floatText:"回避！",floatKind:"good",duration:390});
+      queueVisualCue({actor:attacker,target,kind:"evade",title:"攻撃回避",detail:`${target.name}が攻撃を回避。攻撃的中は発生しない。`,mark:"避",floatText:"回避！",floatKind:"good",duration:390,parallelKey:simultaneousTargets?`${parallelAttackId}:evade`:null});
       dispatchHook("evaded",{unit:target,api});dispatchHook("noHpDamage",{unit:target,api});continue;
     }
     let hpDamageTotal=0;
@@ -1842,9 +1879,9 @@ function performAttack(attacker,mainTarget,spec){
       pushLog(`攻撃的中：${target.name}に${amount}（${attrName(attr)}）。${res.barrierLoss?`バリア-${res.barrierLoss}。`:""}${res.hpLoss?`体力-${res.hpLoss}。`:""}`,"hit");
       const floatText=res.barrierLoss?`バリア -${res.barrierLoss}`:`-${res.hpLoss||amount}`;
       const floatKind=res.barrierLoss&&!res.hpLoss?"barrier":"";
-      queueVisualCue({actor:attacker,target,kind:"hit",title:"攻撃的中",detail:`${target.name} ／ ${attrName(attr)} ${amount}${res.barrierLoss?`・バリア -${res.barrierLoss}`:""}${res.hpLoss?`・HP -${res.hpLoss}`:""}${hits.length>1?` ／ ${hitIndex+1}撃目`:""}`,mark:"命",floatText,floatKind,duration:hits.length>1?190:360,amount,hitIndex:hitIndex+1,hitTotal:hits.length,down:false,attr});
+      queueVisualCue({actor:attacker,target,kind:"hit",title:"攻撃的中",detail:`${target.name} ／ ${attrName(attr)} ${amount}${res.barrierLoss?`・バリア -${res.barrierLoss}`:""}${res.hpLoss?`・HP -${res.hpLoss}`:""}${hits.length>1?` ／ ${hitIndex+1}撃目`:""}`,mark:"命",floatText,floatKind,duration:hits.length>1?190:360,amount,hitIndex:hitIndex+1,hitTotal:hits.length,down:false,attr,parallelKey:simultaneousTargets?`${parallelAttackId}:hit:${hitIndex+1}`:null});
       dispatchHook("attackHit",{attacker,target,attribute:attr,api,skill:skillName,triggeredByPassive:!!spec.triggeredByPassive});
-      if(target.hp<=0){pushLog(`${target.name}は戦闘不能。`,`hit`);queueVisualCue({actor:attacker,target,kind:"hit",title:"戦闘不能",detail:`${target.name}が戦闘不能。`,mark:"DOWN",floatText:"DOWN",duration:420,amount:0,hitIndex:hits.length,hitTotal:hits.length,down:true,attr});}
+      if(target.hp<=0){pushLog(`${target.name}は戦闘不能。`,`hit`);queueVisualCue({actor:attacker,target,kind:"hit",title:"戦闘不能",detail:`${target.name}が戦闘不能。`,mark:"DOWN",floatText:"DOWN",duration:420,amount:0,hitIndex:hits.length,hitTotal:hits.length,down:true,attr,parallelKey:simultaneousTargets?`${parallelAttackId}:down:${hits.length}`:null});}
     }
     if(hpDamageTotal===0){dispatchHook("noHpDamage",{unit:target,api});}
   }
@@ -2419,7 +2456,7 @@ const cxK=()=>{const s=CX.stage;if(!s)return 1;return clamp(Math.min(s.clientWid
 function cxFxAdd(html,x,y,style="",life=1200){
   if(!CX.fx)return null;
   const w=document.createElement("div");w.className="fxw";w.style.cssText=`left:${x}px;top:${y}px;${style}`;w.innerHTML=html;CX.fx.appendChild(w);
-  while(CX.fx.childElementCount>56)CX.fx.firstElementChild.remove();
+  while(CX.fx.childElementCount>112)CX.fx.firstElementChild.remove();
   setTimeout(()=>w.remove(),life*cxSpeed()+250);return w;
 }
 function cxSparks(x,y,{n=10,color="#ffb347",len=[40,90],r0=10,r1=[90,170],spread=[0,360],dir=0,th=[3,5],d=.5,dl=0}={}){
@@ -2445,26 +2482,29 @@ function cxHitSub(uid){const chip=CX.laneT?.querySelector(`.cx-sub[data-uid="${u
 
 /* ---------- 属性別の着弾演出 ---------- */
 function cxImpact(x,y,attr,big){
-  const col=CUT_IN.attr[attr]||CUT_IN.attr.explosion,k=cxK()*(big?1.3:1);
+  const col=CUT_IN.attr[attr]||CUT_IN.attr.explosion,k=cxK()*(big?1.42:1);
   if(attr==="pierce"){
     const a=cxRand(-25,25);
-    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${170*k}px;--d:.3s"></i>
-      <i class="fx-slash" style="--a:${-38+a}deg;--len:${330*k}px;--c:${col.c}"></i>
-      <i class="fx-slash" style="--a:${34+a}deg;--len:${280*k}px;--c:${col.c};--dl:.06s"></i>`,x,y,"",800);
-    cxRing(x,y,col.c,130*k,{bw:3,d:.4});
-    cxSparks(x,y,{n:big?14:8,color:col.c,len:[30,70],r1:[80,170],d:.45});
+    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${210*k}px;--d:.38s"></i>
+      <i class="fx-slash" style="--a:${-48+a}deg;--len:${390*k}px;--c:${col.c}"></i>
+      <i class="fx-slash" style="--a:${a}deg;--len:${330*k}px;--c:#ffffff;--dl:.035s"></i>
+      <i class="fx-slash" style="--a:${42+a}deg;--len:${350*k}px;--c:${col.c};--dl:.07s"></i>`,x,y,"",950);
+    cxRing(x,y,col.c,180*k,{bw:4,d:.48});cxRing(x,y,col.c2,112*k,{bw:3,d:.62,dl:.08});
+    cxSparks(x,y,{n:big?25:17,color:col.c,len:[35,92],r1:[105,215],th:[3,6],d:.62});
+    cxSparks(x,y,{n:big?14:9,color:col.c2,len:[22,62],r1:[80,155],th:[2,4],d:.5,dl:.06});
   }else if(attr==="mystic"){
-    cxRing(x,y,col.c,150*k,{bw:5,d:.6});cxRing(x,y,col.c2,95*k,{bw:3,d:.5,dl:.08});
-    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${190*k}px;--d:.45s"></i>`,x,y,"",600);
-    let m="";for(let i=0;i<(big?12:7);i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-70,70)*k}px;--sz:${cxRand(7,14)*k}px;--c:${col.c};--d:${cxRand(.7,1.1)}s;--dl:${cxRand(0,.18)}s"></i>`;
-    cxFxAdd(m,x,y+20*k,"",1400);
-    cxSparks(x,y,{n:big?10:6,color:col.c,len:[24,50],r1:[70,140],d:.5});
+    cxRing(x,y,col.c,205*k,{bw:6,d:.72});cxRing(x,y,col.c2,140*k,{bw:4,d:.62,dl:.08});cxRing(x,y,col.c,85*k,{bw:3,d:.78,dl:.16,cls:"in"});
+    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${260*k}px;--d:.5s"></i><i class="fx-flash" style="--c:${col.c2};--s:${175*k}px;--d:.42s;--dl:.08s"></i>`,x,y,"",850);
+    let m="";for(let i=0;i<(big?30:20);i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-105,105)*k}px;--sz:${cxRand(8,18)*k}px;--c:${i%3?col.c:col.c2};--d:${cxRand(.85,1.45)}s;--dl:${cxRand(0,.26)}s"></i>`;
+    cxFxAdd(m,x,y+18*k,"",1900);
+    cxSparks(x,y,{n:big?20:14,color:col.c,len:[28,70],r1:[90,180],th:[2,5],d:.62});
   }else{
-    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${220*k}px;--d:.35s"></i><i class="fx-blast" style="--s:${(big?300:200)*k}px"></i>`,x,y,"",800);
-    cxRing(x,y,col.c,190*k,{bw:big?8:5,d:.55});
-    cxSparks(x,y,{n:big?16:10,color:col.c,len:[40,95],r1:[100,200],d:.55});
-    let d="";for(let i=0;i<(big?12:6);i++)d+=`<i class="fx-debris" style="--dx:${cxRand(-150,150)*k}px;--dy:${cxRand(-130,90)*k}px;--sz:${cxRand(5,11)*k}px;--c:${i%2?col.c:col.c2};--d:${cxRand(.5,.85)}s"></i>`;
-    cxFxAdd(d,x,y,"",1000);
+    cxFxAdd(`<i class="fx-flash" style="--c:${col.c};--s:${285*k}px;--d:.42s"></i><i class="fx-flash" style="--c:${col.c2};--s:${190*k}px;--d:.34s;--dl:.06s"></i><i class="fx-blast" style="--s:${(big?360:255)*k}px"></i>`,x,y,"",1050);
+    cxRing(x,y,col.c,235*k,{bw:big?9:6,d:.66});cxRing(x,y,col.c2,150*k,{bw:4,d:.72,dl:.08});
+    cxSparks(x,y,{n:big?32:22,color:col.c,len:[45,115],r1:[125,250],th:[3,7],d:.68});
+    cxSparks(x,y,{n:big?18:12,color:col.c2,len:[28,75],r1:[95,175],th:[2,5],d:.55,dl:.04});
+    let d="";for(let i=0;i<(big?22:13);i++)d+=`<i class="fx-debris" style="--dx:${cxRand(-185,185)*k}px;--dy:${cxRand(-155,115)*k}px;--sz:${cxRand(6,14)*k}px;--c:${i%2?col.c:col.c2};--d:${cxRand(.62,1.05)}s"></i>`;
+    cxFxAdd(d,x,y,"",1300);
   }
 }
 /* 弾道（発砲→着弾）。攻撃者の位置から対象へ飛ぶ */
@@ -2473,15 +2513,16 @@ function cxShot(cue,tUid,attr){
   const a=cxAnchor(aUid,.32),t=cxAnchor(tUid,.4);if(!a||!t)return;
   const col=CUT_IN.attr[attr]||CUT_IN.attr.explosion,k=cxK();
   const dx=t.x-a.x,dy=t.y-a.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
-  const sx=a.x+dx*.14,sy=a.y+dy*.14,len=Math.min(240,dist*.38),th=(attr==="pierce"?4:attr==="mystic"?9:11)*k;
-  cxFxAdd(`<i class="fx-muzzle" style="--c:${col.c};--s:${100*k}px"></i>`,sx,sy,"",420);
-  cxSparks(sx,sy,{n:6,color:col.c,dir:ang,spread:[-38,38],len:[26,54],r1:[40,100],d:.28});
-  cxFxAdd(`<i class="fx-bullet" style="--c:${col.c};--len:${len}px;--th:${th}px;--dist:${dist*.8}px;--d:.2s"></i>
-    <i class="fx-streak" style="--len:${dist*.7}px;--oy:${-14*k}px;--dist:${dist*.8}px;--d:.26s"></i>
-    <i class="fx-streak" style="--len:${dist*.5}px;--oy:${16*k}px;--dist:${dist*.8}px;--d:.3s;--dl:.03s"></i>`,sx,sy,`transform:rotate(${ang}deg)`,500);
+  const sx=a.x+dx*.14,sy=a.y+dy*.14,len=Math.min(280,dist*.42),th=(attr==="pierce"?5:attr==="mystic"?11:13)*k;
+  cxFxAdd(`<i class="fx-muzzle" style="--c:${col.c};--s:${132*k}px"></i><i class="fx-flash" style="--c:${col.c2};--s:${82*k}px;--d:.26s"></i>`,sx,sy,"",520);
+  cxSparks(sx,sy,{n:11,color:col.c,dir:ang,spread:[-42,42],len:[28,66],r1:[55,125],th:[2,5],d:.34});
+  cxFxAdd(`<i class="fx-bullet" style="--c:${col.c};--len:${len}px;--th:${th}px;--dist:${dist*.82}px;--d:.24s"></i>
+    <i class="fx-streak" style="--len:${dist*.78}px;--oy:${-18*k}px;--dist:${dist*.82}px;--d:.32s"></i>
+    <i class="fx-streak" style="--len:${dist*.68}px;--oy:${18*k}px;--dist:${dist*.82}px;--d:.34s;--dl:.025s"></i>
+    <i class="fx-streak" style="--len:${dist*.48}px;--oy:${0}px;--dist:${dist*.82}px;--d:.28s;--dl:.04s"></i>`,sx,sy,`transform:rotate(${ang}deg)`,600);
+  cxRing(sx,sy,col.c,54*k,{bw:3,d:.32});
   cxRestart(CX.host.querySelector(".cx-arrow"),"go");
 }
-
 /* ---------- 演出の種類別ハンドラ ---------- */
 function cxCombo(cue){
   if(cue.actionId!==CX.comboActionId){CX.comboActionId=cue.actionId;CX.combo=0;CX.comboDamage=0;}
@@ -2510,27 +2551,29 @@ function cxDown(cue,attr){
   const tUid=cue.targetUid,an=cxAnchor(tUid);if(!an)return;
   CX.stage.querySelector(`.cx-person:not(.is-leave)[data-uid="${tUid}"]`)?.classList.add("is-down");
   CX.laneT.querySelector(`.cx-sub[data-uid="${tUid}"]`)?.classList.add("is-down");
-  const k=cxK();cxImpact(an.x,an.y,attr,true);cxRing(an.x,an.y,"#b98cff",260*k,{bw:6,d:.8});
-  cxShake(3);cxScreenFlash("#d9c8ff",.35);cxPopup("DOWN",an.x,an.y-an.h*.04,{kind:"down",fs:70,d:1.1});
+  const k=cxK();cxImpact(an.x,an.y,attr,true);cxRing(an.x,an.y,"#b98cff",300*k,{bw:7,d:.92});cxRing(an.x,an.y,"#ffffff",190*k,{bw:4,d:.72,dl:.08});
+  cxSparks(an.x,an.y,{n:28,color:"#d8bdff",len:[42,115],r1:[120,250],th:[3,6],d:.78});
+  cxShake(3);cxScreenFlash("#d9c8ff",.45);cxPopup("DOWN",an.x,an.y-an.h*.04,{kind:"down",fs:76,d:1.2});
 }
 function cxEvade(cue,attr){
   const t=cxSpeed(),tUid=cue.targetUid;cxShot(cue,tUid,attr);
   cxLater(()=>{
     const an=cxAnchor(tUid);if(!an)return;
     cxPose(tUid,"a-dodge");
-    cxSparks(an.x,an.y,{n:8,color:"#9bf0cf",dir:0,spread:[-25,25],len:[60,130],r1:[90,220],th:[2,3],d:.45});
-    cxRing(an.x,an.y,"#6fe0b4",150*cxK(),{bw:3,d:.5});
-    cxPopup("MISS",an.x,an.y-an.h*.05,{kind:"good",fs:52,d:1});
+    cxSparks(an.x,an.y,{n:18,color:"#9bf0cf",dir:0,spread:[-32,32],len:[65,155],r1:[100,245],th:[2,4],d:.58});
+    cxRing(an.x,an.y,"#6fe0b4",190*cxK(),{bw:4,d:.62});cxRing(an.x,an.y,"#ffffff",118*cxK(),{bw:3,d:.48,dl:.08});
+    cxFxAdd(`<i class="fx-flash" style="--c:#8effd0;--s:${145*cxK()}px;--d:.38s"></i>`,an.x,an.y,"",650);
+    cxPopup("MISS",an.x,an.y-an.h*.05,{kind:"good",fs:56,d:1.08});
   },160*t);
 }
 function cxClash(cue,lose){
   const a=cxAnchor(cue.cinematicActorUid||cue.actorUid,.4),tg=cxAnchor(cue.targetUid,.4);if(!a||!tg)return;
   const k=cxK(),mx=(a.x+tg.x)/2,my=(a.y+tg.y)/2,o=CUT_IN.attr;
-  cxRing(mx,my,"#ffffff",220*k,{bw:7,d:.6});cxRing(mx,my,o.explosion.c,150*k,{bw:5,d:.5,dl:.05});cxRing(mx,my,"#7fd0ff",110*k,{bw:4,d:.45,dl:.1});
-  cxFxAdd(`<i class="fx-flash" style="--c:#fff;--s:${260*k}px;--d:.4s"></i>`,mx,my,"",600);
-  cxSparks(mx,my,{n:12,color:o.explosion.c,len:[40,90],r1:[100,210],spread:[0,360],d:.55});
-  cxSparks(mx,my,{n:12,color:"#7fd0ff",len:[40,90],r1:[100,210],spread:[0,360],d:.55,dl:.04});
-  cxShake(2);cxScreenFlash("#ffffff",.4);
+  cxRing(mx,my,"#ffffff",285*k,{bw:8,d:.72});cxRing(mx,my,o.explosion.c,205*k,{bw:6,d:.64,dl:.04});cxRing(mx,my,"#7fd0ff",142*k,{bw:4,d:.58,dl:.1});cxRing(mx,my,"#ffffff",88*k,{bw:3,d:.7,dl:.18});
+  cxFxAdd(`<i class="fx-flash" style="--c:#fff;--s:${330*k}px;--d:.48s"></i><i class="fx-blast" style="--s:${300*k}px"></i>`,mx,my,"",850);
+  cxSparks(mx,my,{n:24,color:o.explosion.c,len:[44,108],r1:[115,235],spread:[0,360],th:[3,6],d:.68});
+  cxSparks(mx,my,{n:24,color:"#7fd0ff",len:[42,105],r1:[110,230],spread:[0,360],th:[3,6],d:.68,dl:.04});
+  cxShake(2);cxScreenFlash("#ffffff",.48);
   if(lose){
     cxPose(cue.cinematicActorUid||cue.actorUid,"a-recoil");cxTint("actor");
     cxPopup(cue.floatText||"敗北",a.x,a.y,{kind:"actor",fs:56,d:1.1});
@@ -2538,25 +2581,59 @@ function cxClash(cue,lose){
 }
 function cxBuff(cue){
   const win=cue.mark==="勝",follow=cue.title==="追撃発生";
-  const uid=win||follow?(cue.cinematicActorUid||cue.actorUid):cue.targetUid;
-  const an=cxAnchor(uid);if(!an){cxRibbon(cue);return;}
+  const actorUid=cue.cinematicActorUid||cue.actorUid;
   const barrier=cue.floatKind==="barrier"||/バリア/.test(cue.title||""),col=barrier?"#6fcbff":"#5be3a8",k=cxK();
-  let m="";for(let i=0;i<10;i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-an.w*.22,an.w*.22)}px;--sz:${cxRand(7,15)*k}px;--c:${col};--d:${cxRand(.8,1.2)}s;--dl:${cxRand(0,.3)}s"></i>`;
-  cxFxAdd(m,an.x,an.y+an.h*.15,"",1700);
-  cxRing(an.x,an.y,col,170*k,{bw:4,d:.7});
-  if(barrier)cxFxAdd(`<i class="fx-shield" style="--c:${col};--s:${230*k}px"></i>`,an.x,an.y,"",1000);
-  if(follow){cxRing(an.x,an.y,"#ffa63d",220*k,{bw:6,d:.6});cxScreenFlash("#ffe0b0",.3);cxRestart(CX.stage.querySelector(`.cx-person[data-uid="${uid}"] .cx-role`),"pulse");}
+  const ids=win||follow?[actorUid]:((cue.cinematicTargetUids?.length?cue.cinematicTargetUids:[cue.targetUid]).filter(Boolean));
+  const unique=[...new Set(ids)];
+  if(!unique.length){cxRibbon(cue);return;}
+  let mainAnchor=null;
+  unique.forEach((id,index)=>{
+    const an=cxAnchor(id);if(!an)return;if(!mainAnchor)mainAnchor=an;
+    const major=id===(cue.cinematicMainTargetUid||cue.targetUid)||index===0;
+    cxRing(an.x,an.y,col,(major?205:142)*k,{bw:major?5:3,d:major?.82:.68,dl:index*.025});
+    if(major)cxRing(an.x,an.y,"#ffffff",115*k,{bw:3,d:.58,dl:.08});
+    let m="";const count=major?18:10;
+    for(let i=0;i<count;i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-an.w*.3,an.w*.3)}px;--sz:${cxRand(7,16)*k}px;--c:${i%4?col:"#ffffff"};--d:${cxRand(.85,1.35)}s;--dl:${cxRand(0,.24)}s"></i>`;
+    cxFxAdd(m,an.x,an.y+an.h*.12,"",1850);
+    cxSparks(an.x,an.y,{n:major?13:7,color:col,len:[22,62],r1:[65,135],th:[2,4],d:.55});
+    if(barrier)cxFxAdd(`<i class="fx-shield" style="--c:${col};--s:${(major?260:185)*k}px"></i>`,an.x,an.y,"",1250);
+    if(!major&&unique.length>1)cxPopup("+",an.x,an.y-an.h*.08,{kind:"good",fs:27,d:.75});
+  });
+  if(follow&&mainAnchor){cxRing(mainAnchor.x,mainAnchor.y,"#ffa63d",250*k,{bw:7,d:.72});cxScreenFlash("#ffe0b0",.34);cxRestart(CX.stage.querySelector(`.cx-person[data-uid="${actorUid}"] .cx-role`),"pulse");}
   const text=follow?"追撃！":(cue.floatText||cue.title||"");
-  if(text)cxPopup(text,an.x,an.y-an.h*.05,{kind:follow||win?"actor":barrier?"barrier":"good",fs:follow?58:(cue.floatText?44:36),d:1.05});
+  if(text&&mainAnchor)cxPopup(text,mainAnchor.x,mainAnchor.y-mainAnchor.h*.05,{kind:follow||win?"actor":barrier?"barrier":"good",fs:follow?62:(cue.floatText?48:38),d:1.15});
 }
 function cxRibbon(cue){
   if(!CX.fx||!cue.title)return;
   CX.fx.querySelectorAll(".cx-ribbon").forEach(e=>e.remove());
+  const r=CX.stage?.getBoundingClientRect();if(r){const x=r.width*.5,y=r.height*.5,k=cxK();cxRing(x,y,"#ffffff",Math.min(r.width,r.height)*.34,{bw:4,d:.72});cxSparks(x,y,{n:22,color:"#9bdcff",len:[28,72],r1:[90,180],th:[2,4],d:.62});
+    let motes="";for(let i=0;i<14;i++)motes+=`<i class="fx-mote" style="--dx:${cxRand(-r.width*.25,r.width*.25)}px;--sz:${cxRand(7,15)*k}px;--c:${i%2?"#8bd8ff":"#ffffff"};--d:${cxRand(.8,1.2)}s;--dl:${cxRand(0,.2)}s"></i>`;cxFxAdd(motes,x,y,"",1500);}
   const e=document.createElement("div");e.className="cx-ribbon";e.textContent=cue.floatText&&cue.floatText!==cue.title?`${cue.title}　${cue.floatText}`:cue.title;
-  CX.fx.appendChild(e);setTimeout(()=>e.remove(),1100*cxSpeed());
+  CX.fx.appendChild(e);setTimeout(()=>e.remove(),1300*cxSpeed());
+}
+function cxSkillAccent(cue){
+  if(!cue.showCinematic)return;
+  const k=cxK(),attr=cue.attr||CX.attr||"explosion",col=(CUT_IN.attr[attr]||CUT_IN.attr.explosion).c;
+  const actorUid=cue.cinematicActorUid||cue.actorUid;
+  if(cue.kind==="windup"||cue.kind==="actor"){
+    const an=cxAnchor(actorUid,.38);if(!an)return;
+    cxRing(an.x,an.y,col,300*k,{bw:5,d:.72,cls:"in"});cxRing(an.x,an.y,"#ffffff",205*k,{bw:3,d:.62,dl:.08,cls:"in"});
+    cxSparks(an.x,an.y,{n:cue.kind==="windup"?22:15,color:col,len:[32,90],r1:[90,190],th:[2,5],d:.68});
+    let m="";for(let i=0;i<12;i++)m+=`<i class="fx-mote" style="--dx:${cxRand(-an.w*.28,an.w*.28)}px;--sz:${cxRand(7,13)*k}px;--c:${i%3?col:"#ffffff"};--d:${cxRand(.75,1.2)}s;--dl:${cxRand(0,.2)}s"></i>`;
+    cxFxAdd(m,an.x,an.y+an.h*.12,"",1550);
+  }else if(cue.kind==="attack"){
+    const ids=cue.cinematicTargetUids?.length?cue.cinematicTargetUids:[cue.targetUid||CX.mainUid];
+    ids.filter(Boolean).forEach((id,index)=>{const an=cxAnchor(id,.4);if(!an)return;cxRing(an.x,an.y,col,145*k,{bw:3,d:.52,dl:index*.025});cxSparks(an.x,an.y,{n:7,color:col,len:[20,48],r1:[55,105],th:[2,4],d:.4});});
+    const a=cxAnchor(actorUid,.34);if(a){cxRing(a.x,a.y,col,185*k,{bw:4,d:.56});cxSparks(a.x,a.y,{n:12,color:col,len:[24,58],r1:[65,125],th:[2,4],d:.45});}
+  }else if(cue.kind==="end"){
+    const an=cxAnchor(actorUid,.4);if(an){cxRing(an.x,an.y,col,210*k,{bw:3,d:.78});cxSparks(an.x,an.y,{n:16,color:col,len:[24,66],r1:[70,145],th:[2,4],d:.68});}
+  }else if(cue.kind==="phase"){
+    const r=CX.stage?.getBoundingClientRect();if(r){const x=r.width*.5,y=r.height*.5;cxRing(x,y,col,Math.min(r.width,r.height)*.34,{bw:4,d:.85});cxSparks(x,y,{n:24,color:col,len:[28,82],r1:[95,210],th:[2,4],d:.7});}
+  }
 }
 function cxHandleCue(cue){
   const t=cxSpeed(),attr=cue.attr||CX.attr||"explosion";CX.attr=attr;CX.host.dataset.attr=attr;
+  cxSkillAccent(cue);
   const aUid=cue.cinematicActorUid||cue.actorUid;
   if(cue.actionId&&cue.actionId!==CX.comboActionId&&cue.kind!=="hit"){ // 新しい行動：ヒット数表示をリセット
     CX.comboActionId=cue.actionId;CX.combo=0;CX.comboDamage=0;CX.stage.querySelector(".cx-combo").classList.remove("is-on");
@@ -2568,8 +2645,8 @@ function cxHandleCue(cue){
       if(an){const k=cxK();cxRing(an.x,an.y,col,230*k,{bw:5,d:.55,cls:"in"});cxRing(an.x,an.y,col,230*k,{bw:3,d:.55,dl:.12,cls:"in"});cxRing(an.x,an.y,"#fff",230*k,{bw:2,d:.55,dl:.24,cls:"in"});
         cxFxAdd(`<i class="fx-flash" style="--c:${col};--s:${150*k}px;--d:.6s;--dl:.25s"></i>`,an.x,an.y,"",900);}
       cxPose(aUid,"a-windup");break;}
-    case "attack":{const tUid=cue.targetUid||CX.mainUid,an=cxAnchor(tUid,.4);
-      if(an){cxFxAdd(`<i class="fx-lock" style="--c:${(CUT_IN.attr[attr]||CUT_IN.attr.explosion).c};--s:${150*cxK()}px"></i>`,an.x,an.y,"",700);}
+    case "attack":{const ids=cue.cinematicTargetUids?.length?cue.cinematicTargetUids:[cue.targetUid||CX.mainUid];
+      ids.filter(Boolean).forEach((id,index)=>{const an=cxAnchor(id,.4);if(an){cxFxAdd(`<i class="fx-lock" style="--c:${(CUT_IN.attr[attr]||CUT_IN.attr.explosion).c};--s:${(165+index*8)*cxK()}px"></i>`,an.x,an.y,"",820);}});
       if(!(cue.hitTotal>1))cxPose(aUid,"a-lunge");else cxPose(aUid,"");
       cxRestart(CX.host.querySelector(".cx-arrow"),"go");break;}
     case "hit":if(cue.down)cxDown(cue,attr);else cxHit(cue,attr);break;
@@ -2592,25 +2669,23 @@ function renderBattleCinematic(cue){
   const actorUid=cue?.showCinematic?(cue.cinematicActorUid||cue.actorUid||null):null;
   const actor=actorUid?findUnit(actorUid):null;
   if(!actor){
-    // カットイン対象外（または演出なし）：開いていれば猶予後に閉じる。連続演出の途中(hold)なら閉じない。
     if(!CX.visible)return;
     if(b?.skipVisuals){cxHide(true);return;}
     if(cue?.hold)cxCancelHide();else cxRequestHide();
     if(cue?.id&&cue.id!==CX.lastCueId){CX.lastCueId=cue.id;cxRibbon(cue);}
     return;
   }
-  cxCancelHide();
-  host.style.setProperty("--t",cxSpeed());
+  cxCancelHide();host.style.setProperty("--t",cxSpeed());
   if(!CX.visible||!CX.stage)cxShow();
+  const cues=Array.isArray(cue.simultaneousCues)&&cue.simultaneousCues.length?cue.simultaneousCues:[cue];
   const mainId=cue.cinematicMainTargetUid||cue.targetUid||null;
   const ids=Array.isArray(cue.cinematicTargetUids)&&cue.cinematicTargetUids.length?cue.cinematicTargetUids:mainId?[mainId]:[];
   const targets=ids.map(findUnit).filter(u=>u&&u.uid!==actor.uid);
   const main=targets.find(u=>u.uid===mainId)||targets[0]||null;
   const subs=targets.filter(u=>u!==main);
   cxApply(cue,actor,main,subs);
-  if(cue.id!==CX.lastCueId){CX.lastCueId=cue.id;cxHandleCue(cue);}
+  for(const item of cues){if(item.id!==CX.lastCueId){CX.lastCueId=item.id;cxHandleCue(item);}}
 }
-
 
 function renderBattleArrowControls(){
   const b=app.battle,host=$("#battleArrowControls"),select=$("#battleArrowStudent");if(!b||!host||!select)return;
