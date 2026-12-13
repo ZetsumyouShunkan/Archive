@@ -1362,6 +1362,37 @@ body.battle-active .team-role-group .unit-reservation-chip small{display:none}
 .battle-link-label.ally-origin{fill:#176c9c!important}
 .battle-link-label.enemy-origin{fill:#ac394b!important}
 @media(max-width:760px){.battle-link{stroke-width:1.35!important}.battle-link.reserved{stroke-width:1.15!important}.battle-link.resolved{stroke-width:1.45!important}.battle-link-label{font-size:7px!important}}
+
+/* Unit effect inspection and reservation labels */
+.unit-effects-trigger{display:inline-flex!important;align-items:center;justify-content:center;gap:2px;cursor:pointer;user-select:none;border:1px solid #b8d7e8!important;background:#eef8fd!important;color:#276b8c!important;font-weight:900!important;pointer-events:auto;position:relative;z-index:4}
+.unit-effects-trigger b{font-size:inherit;font-weight:1000;color:#175778}
+.unit-effects-trigger:focus-visible{outline:2px solid #2589c5;outline-offset:2px}
+.unit-reservation-status{font-style:normal;font-size:5px;font-weight:1000;letter-spacing:-.04em;color:#67879a;background:#e1f0f7;border-radius:3px;padding:1px 2px;flex:none}
+.unit-reservation-chip.enemy-revealed .unit-reservation-status{color:#a24e42;background:#f7ddd7}
+.unit-reservation-chip.pending .unit-reservation-status{color:#8a641f;background:#f8e7bf}
+.unit-reservation-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.unit-effect-identity{padding:7px 9px;margin-bottom:9px;border-radius:8px;background:#f1f7fb;color:#607b90;font-size:10px;font-weight:800}
+.unit-effect-section{margin:10px 0 12px}
+.unit-effect-section h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid #e1ebf2;color:#315b77;font-size:11px}
+.unit-effect-section h4 span{font-size:9px;color:#8297a8}
+.unit-effect-item{padding:8px 9px;margin:5px 0;border:1px solid #dce9f0;border-left:3px solid #4aa8cc;border-radius:8px;background:#fbfdff}
+.unit-effect-item.pending{border-left-color:#d6a34d;background:#fffaf0}
+.unit-effect-item-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.unit-effect-item-head strong{font-size:10px;color:#264a62}
+.unit-effect-item-head b{flex:none;font-size:10px;color:#267aa0}
+.unit-effect-item p{margin:4px 0 0;color:#71869a;font-size:9px;line-height:1.55;white-space:pre-wrap}
+.unit-effect-empty{padding:16px 10px;text-align:center;border:1px dashed #cddde7;border-radius:9px;color:#8195a5;font-size:10px}
+.unit-effect-note{margin:8px 0 0;color:#8799a8;font-size:8px;line-height:1.5}
+.battle-link-label.reserved{fill:#176c9c;font-size:7px;font-weight:1000;stroke:#fff;stroke-width:3px;paint-order:stroke;}
+.battle-link-label.resolved{font-size:7px;stroke:#fff;stroke-width:3px;paint-order:stroke;}
+@media(max-width:650px){.unit-effects-trigger{font-size:5.4px!important;padding:1px 3px!important;gap:1px!important}.unit-reservation-status{font-size:4.3px;padding:0 1px}.unit-effect-identity{font-size:9px}.unit-effect-item{padding:7px}.unit-effect-item-head strong{font-size:9px}.unit-effect-item p{font-size:8px}}
+
+
+/* Reservation wording belongs to the source student's card, not the arrow path. */
+body.battle-active .team-role-group .unit-reservation-label{display:inline-flex!important;align-items:center;justify-content:center;flex:none;height:8px;padding:0 2px;border-radius:2px;background:#e8f0f5;color:#496779;font-size:4.5px!important;font-weight:1000;line-height:8px;white-space:nowrap}
+body.battle-active .team-role-group .unit-reservation-chip{min-width:0}
+body.battle-active .team-role-group .unit-reservation-chip .unit-reservation-name{min-width:0}
+@media(max-width:650px){body.battle-active .team-role-group .unit-reservation-label{font-size:4px!important;padding:0 1px}}
 </style>
 </head>
 <body>
@@ -2114,6 +2145,54 @@ function beginBattle(){if(app.party.front.length!==4||app.party.back.length!==(a
   app.battle={id:uid(),turn:0,phase:"戦闘開始",units:[...makeEnemyTeam(app.battleType),...makePlayerTeam()],log:[],commandOrder:[],commandIndex:0,currentCommandUid:null,pendingSkillId:null,pendingReserve:null,waitingNextTurn:false,result:null,actionSelection:{front:null,back:null},enemyActionSelection:{front:null,back:null},visualEvents:[],visual:null,visualProgress:null,skipVisuals:false,actionTimeline:[],activeTimelineItemId:null};
   app.screen="battle";setBattlePane("command");document.body.classList.add("battle-active");$("#homeScreen").style.display="none";$("#battleScreen").style.display="block";
   pushLog("戦闘開始。","phase");pushLog("ターン開始 → 行動指示 → 指揮フェイズ → 指揮 → 行動開始 → 行動終了 → ターン終了。","muted");startTurn();window.scrollTo({top:0,behavior:"smooth"});}
+function getUnitEffectEntries(unit){
+  if(!unit)return [];
+  const entries=[];
+  for(const [id,status] of Object.entries(unit.statuses||{})){
+    const value=Number(status?.value)||0;if(value<=0)continue;
+    const def=EFFECT_CATALOG[id]||{};
+    entries.push({group:"付与中",name:def.name||id,value:`${value}${def.max&&def.max<999?` / ${def.max}`:""}`,description:def.description||"効果の説明は未登録です。",pending:false});
+  }
+  const attrs={explosion:"爆発",pierce:"貫通",mystic:"神秘"};
+  const damageMods={};
+  for(const buff of unit.turnDamageBuffs||[]){
+    const key=buff.attribute||"unknown";damageMods[key]=(damageMods[key]??1)*(Number(buff.multiplier)||1);
+  }
+  for(const [attribute,multiplier] of Object.entries(damageMods)){
+    const pct=Math.round((multiplier-1)*100);if(!pct)continue;
+    const signed=`${pct>0?"+":""}${pct}%`,attrName=attrs[attribute]||attribute||"属性不明";
+    const changeText=pct>0?`${pct}%上昇します`:`${Math.abs(pct)}%低下します`;
+    entries.push({group:"付与中",name:`${attrName}ダメージ補正`,value:signed,description:`このターン中、${attrName}属性で与えるダメージが${changeText}`,pending:false});
+  }
+  if((Number(unit.barrier)||0)>0){
+    const sup=Math.min(Number(unit.supBarrierRemaining)||0,Number(unit.barrier)||0);
+    entries.push({group:"付与中",name:"バリア",value:String(unit.barrier),description:`体力へのダメージより先に減少します。${sup>0?`うちS.U.P.による一時バリアは${sup}で、ターン終了時に消滅します。`:""}`,pending:false});
+  }
+  if(unit.supPending)entries.push({group:"発動待ち",name:"S.U.P. 準備中",value:"発動待ち",description:"このターンの行動開始時に弾丸を全て消耗し、行動指定された前衛キャラクターへバリアを付与します。",pending:true});
+  if(unit.supReload)entries.push({group:"発動待ち",name:"S.U.P. 弾丸補充",value:"ターン終了時",description:"ターン終了時に弾丸を最大まで補充する予定です。",pending:true});
+  if((Number(unit.nextTurnDefenseUp)||0)>0)entries.push({group:"次ターン付与予定",name:"基本防御数値増加",value:`+${unit.nextTurnDefenseUp}`,description:"次のターン開始時にこの生徒へ付与されます。",pending:true});
+  if((Number(unit.nextTurnDamageTaken)||0)>0)entries.push({group:"次ターン付与予定",name:"被ダメージ率増加",value:`+${unit.nextTurnDamageTaken}`,description:"次のターン開始時にこの生徒へ付与されます。",pending:true});
+  if(unit.nextTurnRationality){
+    const n=unit.nextTurnRationality;
+    entries.push({group:"次ターン付与予定",name:"合理性（付与予約）",value:`${n.amount} × ${n.count}回`,description:"次のターン開始時、この生徒の味方前衛から対象を抽選して合理性を付与します。",pending:true});
+  }
+  if(unit.forcedAttackTargetUid){
+    const target=findUnit(unit.forcedAttackTargetUid);
+    entries.push({group:"付与中",name:"攻撃対象変更",value:target?.name||"指定対象",description:`この生徒の攻撃対象は${target?`${target.name}に`:"指定対象へ"}変更されます。`,pending:false});
+  }
+  return entries;
+}
+function openUnitEffects(unitUid){
+  const unit=findUnit(unitUid);if(!unit)return;
+  const entries=getUnitEffectEntries(unit);
+  const groups=["付与中","発動待ち","次ターン付与予定"];
+  const content=groups.map(group=>{
+    const rows=entries.filter(x=>x.group===group);if(!rows.length)return "";
+    return `<section class="unit-effect-section"><h4>${group}<span>${rows.length}件</span></h4>${rows.map(item=>`<article class="unit-effect-item ${item.pending?"pending":""}"><div class="unit-effect-item-head"><strong>${escapeHtml(item.name)}</strong><b>${escapeHtml(item.value)}</b></div><p>${escapeHtml(item.description)}</p></article>`).join("")}</section>`;
+  }).join("");
+  const identity=`${unit.side===localSide()?"味方":"敵"}・${unit.role==="front"?"前衛":"後衛"} ／ HP ${unit.hp}/${unit.maxHp} ／ 速${unit.speed}`;
+  showModal(`${unit.name}｜付与効果`, `<div class="unit-effect-identity">${escapeHtml(identity)}</div>${content||'<div class="unit-effect-empty">現在付与されている効果はありません。</div>'}<p class="unit-effect-note">「付与中」は現在有効な効果、「発動待ち」「次ターン付与予定」はまだ適用されていない予約効果です。</p>`);
+}
 function unitCardHtml(u){const batt=app.battle;const cue=batt?.visual;const shown=cue?.snapshot?.[u.uid]||u;const hpPct=100*shown.hp/u.maxHp;const isSelected=u.selectedThisTurn;const dead=shown.hp<=0;let classes="unit-card";if(isSelected)classes+=" selected";if(dead)classes+=" dead";
   const pickMap=u.side===localSide()?batt?.actionSelection:batt?.enemyActionSelection;
   const actionRole=batt?.phase==="行動指示"&&u.side===localSide()&&pickMap?.[u.role]===u.uid&&!dead;
@@ -2134,16 +2213,16 @@ function unitCardHtml(u){const batt=app.battle;const cue=batt?.visual;const show
     const sk=student(u).skills.find(x=>x.id===q.skillId);const target=findUnit(q.targetUid);
     const label=sk?.name||q.skillId||"予約行動";
     const targetLabel=target?` → ${target.name}`:(sk?.target==="none"?"":" → 対象選択") ;
-    return `<span class="unit-reservation-chip ${revealSlowerEnemy?"enemy-revealed":""}" title="${escapeHtml(label+targetLabel)}"><b>${i+1}</b>${escapeHtml(label)}${targetLabel?`<small>${escapeHtml(targetLabel)}</small>`:""}</span>`;
+    return `<span class="unit-reservation-chip ${revealSlowerEnemy?"enemy-revealed":""}" title="予約行動 ${i+1}：${escapeHtml(label+targetLabel)}" aria-label="予約行動 ${i+1}：${escapeHtml(label+targetLabel)}"><b>${i+1}</b><span class="unit-reservation-name">${escapeHtml(label)}</span>${targetLabel?`<small>${escapeHtml(targetLabel)}</small>`:""}</span>`;
   }).join(""):"";
   const pendingSkill=isCommanding&&batt.pendingSkillId?student(u).skills.find(x=>x.id===batt.pendingSkillId):null;
-  const reservationMarkup=(reservations||pendingSkill)?`<div class="unit-reservations" aria-label="予約した行動">${reservations?`<span class="unit-reservation-label">予約</span>${reservations}`:""}${pendingSkill?`<span class="unit-reservation-chip pending"><b>…</b>${escapeHtml(pendingSkill.name)}<small>対象選択中</small></span>`:""}</div>`:"";
+  const reservationMarkup=(reservations||pendingSkill)?`<div class="unit-reservations" aria-label="予約した行動"><span class="unit-reservation-label">${reservations?"予約行動":"行動選択"}</span>${reservations||""}${pendingSkill?`<span class="unit-reservation-chip pending" title="対象選択中：${escapeHtml(pendingSkill.name)}"><b>…</b><span class="unit-reservation-name">${escapeHtml(pendingSkill.name)}</span><small>対象選択中</small></span>`:""}</div>`:"";
   const phaseBadge=isCommanding?'<span class="unit-badge">指揮中</span>':actionRole?`<span class="unit-badge">${u.role==="front"?"前衛":"後衛"}・行動選択</span>`:isSelected?'<span class="unit-badge">行動</span>':cue?.actorUid===u.uid?'<span class="unit-badge">実行中</span>':u.side!==localSide()?'<span class="unit-badge enemy">相手</span>':'';
   return `<button class="${classes}" data-unit="${u.uid}" ${dead?"disabled":""} aria-pressed="${actionRole||isCommanding?"true":"false"}" aria-label="${escapeHtml(u.name)} ${isCommanding?"指揮中":actionRole?"行動選択中":""} HP ${shown.hp}/${u.maxHp}">
     ${phaseBadge}
     ${fxFloat}<div class="unit-top"><div class="unit-avatar"><img src="${studentSprite(u.studentId)}" alt=""></div><div class="unit-ident"><strong>${escapeHtml(u.name)}</strong><small>${u.role==="front"?"前衛":"後衛"} / 速${u.speed}</small></div></div>
     <div class="unit-meters"><div class="meter-label"><span>HP ${shown.hp}/${u.maxHp}</span><span>盾 ${shown.barrier}</span></div><div class="meter hp"><span style="width:${hpPct}%"></span></div></div>
-    <div class="unit-stats"><span class="mini-stat myst">神秘 ${shown.mystery}/${u.maxMystery}</span><span class="mini-stat">弾 ${shown.ammo}/${u.maxAmmo}</span>${shown.barrier?`<span class="mini-stat barrier">バリア ${shown.barrier}</span>`:""}</div>
+    <div class="unit-stats"><span class="mini-stat myst">神秘 ${shown.mystery}/${u.maxMystery}</span><span class="mini-stat">弾 ${shown.ammo}/${u.maxAmmo}</span>${shown.barrier?`<span class="mini-stat barrier">バリア ${shown.barrier}</span>`:""}<span class="mini-stat unit-effects-trigger" data-view-effects="${u.uid}" role="button" tabindex="0" aria-label="${escapeHtml(u.name)}の付与効果を確認" title="付与効果を確認">効果 <b>${getUnitEffectEntries(u).length}</b></span></div>
     ${statuses.length?`<div class="unit-stats">${statuses.slice(0,3).map(s=>`<span class="mini-stat">${escapeHtml(s)}</span>`).join("")}</div>`:""}
     ${reservationMarkup}
   </button>`;}
@@ -2605,9 +2684,8 @@ function renderBattleArrows(){
     const d=`M ${item.start.x.toFixed(1)} ${item.start.y.toFixed(1)} Q ${item.mid.x.toFixed(1)} ${item.mid.y.toFixed(1)} ${item.end.x.toFixed(1)} ${item.end.y.toFixed(1)}`;
     const reserved=item.kind==="reserved",cls=reserved?"reserved":"resolved",team=item.teamClass;
     const marker=`battleArrow${team==="ally-origin"?"Ally":"Enemy"}${reserved?"Reserved":"Resolved"}`;
-    const label=reserved?`予約${item.order}・${item.label}`:`攻撃・${item.label}`;
+    const label=reserved?`予約行動 ${item.order}：${item.label}`:`攻撃：${item.label}`;
     markup+=`<path class="battle-link ${cls} ${team}" d="${d}" marker-end="url(#${marker})"><title>${escapeHtml(label)}</title></path>`;
-    markup+=`<text class="battle-link-label ${cls} ${team}" x="${item.mid.x.toFixed(1)}" y="${(item.mid.y-7).toFixed(1)}" text-anchor="middle">${reserved?`予約 ${item.order}`:"攻撃"}</text>`;
   }
   svg.innerHTML=markup;
 }
@@ -2877,10 +2955,15 @@ $("#spriteViewerViewport").addEventListener("touchmove",e=>{
 },{passive:false});
 $("#spriteViewerViewport").addEventListener("touchend",e=>{if(e.touches.length<2)spritePinchDistance=0;},{passive:true});
 window.addEventListener("resize",()=>{if($("#spriteViewer").classList.contains("is-open"))updateSpriteViewerImageSize();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSpriteViewer();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeSpriteViewer();
+  const effectView=e.target.closest?.("[data-view-effects]");
+  if(effectView&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();openUnitEffects(effectView.dataset.viewEffects);}
+});
 
 /* ----------------------------- EVENTS ------------------------------ */
 document.addEventListener("click",e=>{
+  const effectView=e.target.closest("[data-view-effects]");if(effectView){e.preventDefault();e.stopPropagation();openUnitEffects(effectView.dataset.viewEffects);return;}
   const add=e.target.closest("[data-add-id]");if(add){addParty(add.dataset.addId,add.dataset.addRole);return;}
   const rem=e.target.closest("[data-remove-role]");if(rem){app.party[rem.dataset.removeRole].splice(Number(rem.dataset.removeIndex),1);renderHome();return;}
   const mode=e.target.closest("[data-mode]");if(mode){app.mode=mode.dataset.mode;if(app.mode==="collect"&&!app.unlocked.has("koyuki"))app.party.front=app.party.front.filter(id=>id!=="koyuki"),app.party.back=app.party.back.filter(id=>id!=="koyuki");renderHome();return;}
