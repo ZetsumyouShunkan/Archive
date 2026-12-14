@@ -1558,9 +1558,9 @@ const STUDENT_CONTENT = {
     defense:{explosion:115,pierce:120,mystic:200},speed:7,mysteryPool:[5,5,10],maxMystery:40,maxAmmo:27,baseDefense:15,
     passiveName:"最適解の導出",passiveDescription:"攻撃を受ける時、神秘が10以上なら基本防御数値+(現神秘値×0.5)以下の攻撃を現神秘値×2の確率で回避する。(回避は対象の基本攻撃プロセスを発生させるが、的中のプロセスを発生させない)\n相手の攻撃によって体力にダメージを受けなかった時(バリアにより無効化された場合も含む)、「計算通り」を獲得。回避成功時、ランダムな味方に「合理性」2を付与する。(ターン中2回まで)\n前衛時：行動終了プロセス時「計算通り」が4以上ならランダムな相手に「I.F.F」を使用。後衛時：行動終了プロセス時「計算通り」が4以上なら全て消耗し、次ターンにランダムな前衛の味方2人へ「合理性」3を付与。",
     skills:[
-      {id:"yuuka_shot",name:"ロジック&リーズン",tags:["行動","Atk"],target:"enemy",cost:{mystery:10,ammoMax:3,ammoMin:1},description:"弾丸を最大3消耗(最低1)。選択した相手キャラクター一体に爆発属性15×消耗数で連続攻撃。3回全て攻撃に成功したなら、神秘5獲得。連続攻撃時、マッチは攻撃回数分纏めて行う。",effect:"yuukaShot",shooting:true},
+      {id:"yuuka_shot",name:"ロジック&リーズン",tags:["行動","Atk"],target:"enemy",cost:{ammoMax:3,ammoMin:1},description:"弾丸を最大3消耗(最低1)。選択した相手キャラクター一体に爆発属性15×消耗数で連続攻撃。3回全て攻撃に成功したなら、神秘10獲得。連続攻撃時、マッチは攻撃回数分纏めて行う。",effect:"yuukaShot",shooting:true},
       {id:"yuuka_qed",name:"Q.E.D",tags:["行動"],target:"none",cost:{mysteryRule:"qed"},description:"神秘を10消耗。残り神秘が10以上なら10になるまで消耗。消耗値×2だけバリアを得る。バリアは体力減少時に代わりに数値を減少させる。",effect:"yuukaQed"},
-      {id:"yuuka_iff",name:"I.F.F",tags:["支援行動","Atk"],target:"enemy",cost:{ammo:6,mysteryAll:true},description:"弾丸を6消耗(消耗できなければパッシブによっても発動しない)。弾丸を消耗したなら選択した相手一人に貫通属性10×6で連続攻撃。「計算通り」が4なら全て消耗して選択した相手に爆発属性30で攻撃。神秘を全て消耗し、このスキルで与えるダメージ+(消耗値×0.5%)。",effect:"yuukaIff"},
+      {id:"yuuka_iff",name:"I.F.F",tags:["支援行動","Atk"],target:"enemy",cost:{ammo:6,mysteryAllIfCalculation:4},description:"弾丸を6消耗(消耗できなければパッシブによっても発動しない)。弾丸を消耗したなら選択した相手一人に貫通属性10×6で連続攻撃。「計算通り」が4以上なら4消耗して選択した相手に爆発属性30で攻撃。神秘は「計算通り」が4の時のみ全て消耗し、このスキルで与えるダメージ+(消耗値×0.5%)。攻撃全てが的中すれば、神秘を5獲得。",effect:"yuukaIff"},
       {id:"yuuka_sup",name:"S.U.P",tags:["支援行動"],target:"none",maxUses:1,cost:{},description:"このスキル使用時、保有する弾丸を全て消耗\n行動指定された前衛キャラクターに消耗値×1.5のバリアを付与(最大30)\n─この効果で付与したバリアはターン終了時に消滅。\nターン終了時、弾丸を最大まで獲得する。",effect:"yuukaSup"}
     ]
   },
@@ -1600,9 +1600,9 @@ const STUDENT_CONTENT = {
 };
 
 const CONTENT_EFFECTS = {
-  yuukaShot(ctx){const n=ctx.reserve.ammo;ctx.api.log(`${ctx.unit.name}「ロジック&リーズン」弾丸${n}発。`);const result=ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:Array.from({length:n},()=>15),skill:"ロジック&リーズン"});if(n===3&&result.hits===3)ctx.api.gainMystery(ctx.unit,5,"3回全て的中");},
+  yuukaShot(ctx){const n=ctx.reserve.ammo;ctx.api.log(`${ctx.unit.name}「ロジック&リーズン」弾丸${n}発。`);const result=ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:Array.from({length:n},()=>15),skill:"ロジック&リーズン"});if(n===3&&result.hits===3)ctx.api.gainMystery(ctx.unit,10,"3回全て的中");},
   yuukaQed(ctx){const amount=ctx.reserve.mystery*2;ctx.api.addBarrier(ctx.unit,amount);ctx.api.log(`${ctx.unit.name}は神秘${ctx.reserve.mystery}を消耗し、バリア${amount}を得た。`,"good");queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"バリア展開",detail:`${ctx.unit.name}にバリア +${amount}。`,mark:"盾",floatText:`+${amount} バリア`,floatKind:"barrier",duration:350});},
-  yuukaIff(ctx){const calc=ctx.api.getStack(ctx.unit,"calculation");const spent=ctx.reserve.mystery;const boost=1+spent*.005;if(calc>=4){ctx.api.removeStack(ctx.unit,"calculation",4);ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[30],bonus:boost,skill:"I.F.F"});}else{ctx.api.attack(ctx.unit,ctx.target,{attribute:"pierce",hits:Array(6).fill(10),bonus:boost,skill:"I.F.F"});}ctx.api.log(`I.F.F：神秘${spent}消耗、与ダメージ倍率 ${(boost*100).toFixed(1)}%。`);},
+  yuukaIff(ctx){const calc=ctx.api.getStack(ctx.unit,"calculation");const spent=calc===4?ctx.reserve.mystery:0;const boost=1+spent*.005;let hits;if(calc>=4){ctx.api.removeStack(ctx.unit,"calculation",4);hits=[30];}else hits=Array(6).fill(10);const result=ctx.api.attack(ctx.unit,ctx.target,{attribute:calc>=4?"explosion":"pierce",hits,bonus:boost,skill:"I.F.F"});if(result.hits===hits.length)ctx.api.gainMystery(ctx.unit,5,"I.F.Fの攻撃全て的中");if(spent>0)ctx.api.log(`I.F.F：神秘${spent}消耗、与ダメージ倍率 ${(boost*100).toFixed(1)}%。`);else ctx.api.log("I.F.F：神秘消費なし。");},
   yuukaSup(ctx){ctx.unit.supPending=true;ctx.api.log(`${ctx.unit.name}はS.U.Pを使用。直ちに弾丸を消耗し、行動指定された前衛へバリアを展開する。`,"good");queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"S.U.P 発動",detail:"使用時に弾丸を消耗し、行動指定された前衛へバリアを付与。",mark:"SUP",duration:380});resolveSupOnUse();},
   koyukiShot(ctx){const n=ctx.reserve.ammo;const burn=ctx.api.getStack(ctx.unit,"burn")>0;const hits=Array.from({length:n},()=>10);if(n>0)ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits,skill:"マリ・ガン"});else ctx.api.log("マリ・ガン：弾丸がないため通常攻撃は発生しない。");ctx.unit.koyukiShotUsed=true;ctx.api.log(`マリ・ガン：弾丸${n}発を消耗。`);if(burn){ctx.api.removeStack(ctx.unit,"burn",1);ctx.api.log("「バーン！」を消費。追加スキル「一人だと思いましたか！？」を発動。","good");ctx.api.koyukiSpecial(ctx.unit);}},
   koyukiTricky(ctx){ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[15],skill:"トリッキーな変数",subTargets:ctx.api.randomTargets(ctx.unit.side===0?1:0,"any",[ctx.target.uid])});},
@@ -1736,6 +1736,7 @@ function getVirtualResources(unit){let mystery=unit.mystery,ammo=unit.ammo;for(c
 function reserveForSkill(unit,skill){const r=getVirtualResources(unit),c=skill.cost||{};let m=0,a=0;
   if(c.mysteryRule==="qed"){if(r.mystery<10)return null;m=r.mystery>=20?r.mystery-10:10;}
   else if(c.mysteryAll){m=r.mystery;}
+  else if(c.mysteryAllIfCalculation!==undefined){if(getStack(unit,"calculation")===Number(c.mysteryAllIfCalculation))m=r.mystery;}
   else if(c.mysteryCheck!==undefined){const required=Number(c.mysteryCheck);if(c.mysteryExact?r.mystery!==required:r.mystery<required)return null;}
   else if(c.mystery){m=c.mystery;if(c.mysteryExact?r.mystery!==m:r.mystery<m)return null;}
   if(c.ammo){a=c.ammo;if(r.ammo<a)return null;}
@@ -1827,7 +1828,7 @@ function makeApi(){return {
   randomTargets(side,role,exclude=[]){let list=aliveTeam(side).filter(u=>!exclude.includes(u.uid));if(role==="front")list=list.filter(u=>u.role==="front");if(role==="back")list=list.filter(u=>u.role==="back");if(!list.length)return [];const target=randomItem(list);return target?[target]:[];},
   attack:performAttack,
   koyukiSpecial(unit){const enemies=aliveTeam(unit.side===0?1:0);const targets=[];const pool=[...enemies];while(targets.length<3&&pool.length){const t=randomItem(pool);targets.push(t);pool.splice(pool.indexOf(t),1);}if(!targets.length)return;const ticket=registerTriggeredAction(unit,"一人だと思いましたか！？",["行動","Atk"],"「バーン！」の効果でランダムな敵へ3連撃を3回実行。");for(const target of targets){pushLog(`${unit.name}「一人だと思いましたか！？」→ ${target.name}。`,"phase");performAttack(unit,target,{attribute:"explosion",hits:[10,10,10],skill:"一人だと思いましたか！？"});}finishTriggeredAction(ticket);},
-  autoIff(unit,target){if(unit.ammo<6)return;const ticket=registerTriggeredAction(unit,"I.F.F",["支援行動","Atk"],"「計算通り」4以上で誘発した自動攻撃。");unit.ammo-=6;const spent=this.spendMystery(unit,unit.mystery);const boost=1+spent*.005;if(getStack(unit,"calculation")>=4){removeStack(unit,"calculation",4);performAttack(unit,target,{attribute:"explosion",hits:[30],bonus:boost,skill:"I.F.F"});}else{performAttack(unit,target,{attribute:"pierce",hits:Array(6).fill(10),bonus:boost,skill:"I.F.F"});}finishTriggeredAction(ticket);}
+  autoIff(unit,target){if(unit.ammo<6)return;const ticket=registerTriggeredAction(unit,"I.F.F",["支援行動","Atk"],"「計算通り」4以上で誘発した自動攻撃。");unit.ammo-=6;const calc=getStack(unit,"calculation");const spent=calc===4?this.spendMystery(unit,unit.mystery):0;const boost=1+spent*.005;let hits;if(calc>=4){removeStack(unit,"calculation",4);hits=[30];}else hits=Array(6).fill(10);const result=performAttack(unit,target,{attribute:calc>=4?"explosion":"pierce",hits,bonus:boost,skill:"I.F.F"});if(result.hits===hits.length)this.gainMystery(unit,5,"I.F.Fの攻撃全て的中");finishTriggeredAction(ticket);}
 };}
 function actualDefenseValue(unit){return baseDefense(unit);}
 function calcDamage(attacker,target,attribute,base,bonus=1){const raw=base*damageMultiplier(attacker,attribute)*incomingMultiplier(target,attribute)*bonus;return Math.max(0,Math.round(raw));}
@@ -1897,7 +1898,7 @@ function executeQueuedSkill(unit,q){if(unit.hp<=0)return;const skill=student(uni
   pushLog(`${unit.name}の行動開始。` ,"phase");
   queueVisualCue({actor:unit,target,kind:"actor",title:"行動開始",detail:`${unit.name}「${skill.name}」を使用。`,mark:"行",duration:210});
   try{
-    if(q.reserve.mystery)api.spendMystery(unit,q.reserve.mystery,skill.name);
+    if(q.reserve.mystery&&(skill.effect!=="yuukaIff"||api.getStack(unit,"calculation")===4))api.spendMystery(unit,q.reserve.mystery,skill.name);
     if(q.reserve.ammo)unit.ammo=Math.max(0,unit.ammo-q.reserve.ammo);
     const executor=CONTENT_EFFECTS[skill.effect];if(executor)executor({unit,target,reserve:q.reserve,api,skill});
     else pushLog(`効果未登録：${skill.effect}`,"hit");
