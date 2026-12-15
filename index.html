@@ -787,6 +787,8 @@ body.battle-active .command-actor{background:linear-gradient(120deg,#f6fafc,#eef
 body.battle-active .skill-btn{border:1px solid #dce7ee;border-radius:12px;background:linear-gradient(145deg,#fff,#f6f9fb);box-shadow:0 3px 9px #1b48600a}
 body.battle-active .skill-btn:hover:not(:disabled){background:#eaf7fd;border-color:#75bddb;box-shadow:0 5px 13px #3c97c21a}
 body.battle-active .skill-btn:disabled{filter:saturate(.6);opacity:.53}
+body.battle-active .skill-btn.used-this-turn{border-style:dashed;background:linear-gradient(145deg,#eef1f4,#e7ebef);color:#758391;cursor:not-allowed}
+body.battle-active .skill-btn.used-this-turn .skill-open-mark{font-weight:900;color:#8b98a4}
 body.battle-active .log-line{border-radius:7px;background:#f6f9fb}
 body.battle-active .battle-pane-tab{border-radius:10px;font-weight:900}
 body.battle-active .battle-pane-tab.active{background:linear-gradient(135deg,#dff4ff,#effbff);border-color:#74bfdf;color:#175476}
@@ -1393,6 +1395,45 @@ body.battle-active .team-role-group .unit-reservation-label{display:inline-flex!
 body.battle-active .team-role-group .unit-reservation-chip{min-width:0}
 body.battle-active .team-role-group .unit-reservation-chip .unit-reservation-name{min-width:0}
 @media(max-width:650px){body.battle-active .team-role-group .unit-reservation-label{font-size:4px!important;padding:0 1px}}
+
+/* Always-visible enemy speed indicator: separate from phase badges and role labels. */
+body.battle-active .enemy-speed-pill{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:2px;min-width:23px;margin-left:auto;padding:3px 4px;border:1px solid #e7a0a7;border-radius:6px;background:linear-gradient(145deg,#fff0f1,#ffe0e3);color:#a92f42;line-height:1;box-shadow:0 1px 4px #b63b4a18;white-space:nowrap;}
+body.battle-active .enemy-speed-pill small{display:inline!important;font-size:7px!important;font-weight:900;color:#b44a59;margin:0!important;}
+body.battle-active .enemy-speed-pill b{font-size:10px;font-weight:1000;color:#9f2539;}
+body.battle-active .unit-top{min-width:0;}
+body.battle-active .unit-ident{flex:1 1 auto;min-width:0;}
+@media(max-width:700px){
+  body.battle-active .enemy-speed-pill{min-width:19px;padding:2px 3px;border-radius:5px;gap:1px;}
+  body.battle-active .enemy-speed-pill small{font-size:6px!important;}
+  body.battle-active .enemy-speed-pill b{font-size:8px;}
+}
+@media(max-width:390px){
+  body.battle-active .enemy-speed-pill{min-width:17px;padding:2px;}
+  body.battle-active .enemy-speed-pill b{font-size:7px;}
+}
+
+/* Faction-based cinematic glow: blue for allies, red for enemies, independent of left/right lane. */
+.cx-lane .cx-panel{background:radial-gradient(ellipse at 50% 42%,rgba(var(--cx-team-rgb,55,158,255),.26),transparent 66%),linear-gradient(135deg,rgba(var(--cx-team-rgb,55,158,255),.12),transparent 78%);}
+.cx-lane .cx-edge{background:linear-gradient(transparent,rgba(var(--cx-team-rgb,55,158,255),.38) 12%,rgba(var(--cx-team-rgb,55,158,255),.98) 50%,rgba(var(--cx-team-rgb,55,158,255),.38) 88%,transparent);box-shadow:0 0 20px rgba(var(--cx-team-rgb,55,158,255),.72);}
+.cx-lane .cx-tint{background:rgba(var(--cx-team-rgb,55,158,255),.48);}
+.cx-person[data-faction="ally"]{--cx-team-rgb:48,158,255;--cx-team-hex:#48adff;}
+.cx-person[data-faction="enemy"]{--cx-team-rgb:244,62,78;--cx-team-hex:#f34c5c;}
+.cx-person:before{content:"";position:absolute;z-index:0;inset:5% 11% 15%;pointer-events:none;border-radius:50% 50% 24% 24%;background:radial-gradient(ellipse at center,rgba(var(--cx-team-rgb),.38) 0%,rgba(var(--cx-team-rgb),.19) 42%,transparent 72%);filter:blur(18px);opacity:.92;animation:cxFactionAura 1.25s ease-in-out infinite alternate;}
+.cx-art{z-index:2;}
+.cx-person[data-faction] .cx-art img{filter:drop-shadow(0 12px 18px rgba(0,0,0,.62)) drop-shadow(0 0 16px rgba(var(--cx-team-rgb),.68));}
+.cx-person[data-faction="ally"] .cx-role{background:#58baff;color:#082b48;box-shadow:0 0 12px rgba(55,165,255,.5);}
+.cx-person[data-faction="enemy"] .cx-role{background:#ff6877;color:#4a0e18;box-shadow:0 0 12px rgba(244,62,78,.5);}
+.cx-person[data-faction="ally"] .cx-plate{border-color:rgba(95,190,255,.9);box-shadow:0 0 22px rgba(43,150,255,.28),0 7px 24px rgba(0,0,0,.42);}
+.cx-person[data-faction="enemy"] .cx-plate{border-color:rgba(255,104,119,.92);box-shadow:0 0 22px rgba(244,62,78,.3),0 7px 24px rgba(0,0,0,.42);}
+.cx-sub[data-faction="ally"]{border-color:#53b5ff;box-shadow:0 0 14px rgba(53,159,255,.4),0 4px 14px #0009;}
+.cx-sub[data-faction="enemy"]{border-color:#f15b69;box-shadow:0 0 14px rgba(244,62,78,.42),0 4px 14px #0009;}
+.cx-sub[data-faction="ally"] img{filter:drop-shadow(0 0 9px rgba(53,159,255,.72));}
+.cx-sub[data-faction="enemy"] img{filter:drop-shadow(0 0 9px rgba(244,62,78,.78));}
+.cx-sub[data-faction="ally"] .cx-sub-tag{color:#78caff;}
+.cx-sub[data-faction="enemy"] .cx-sub-tag{color:#ff8993;}
+@keyframes cxFactionAura{from{opacity:.48;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.cx-person:before{animation:none;opacity:.72;}}
+
 </style>
 </head>
 <body>
@@ -1710,7 +1751,7 @@ function newUnit(studentId,role,side,index=0){
   const s=STUDENT_CONTENT[studentId];return {uid:uid(),studentId,name:s.name,role,side,index,hp:s.hp,maxHp:s.hp,barrier:0,mystery:0,ammo:s.maxAmmo,
     defense:clone(s.defense),speed:s.speed,maxMystery:s.maxMystery,maxAmmo:s.maxAmmo,baseDefense:s.baseDefense,
     statuses:{},turnDamageBuffs:[],queue:[],supPending:false,ignoreLowestMystery:false,lifetimeMysterySpent:0,
-    rationalityTriggers:0,koyukiShotUsed:false,nextTurnRationality:null,nextTurnDefenseUp:0,nextTurnDamageTaken:0,forcedAttackTargetUid:null,supBarrierAmount:0,supBarrierRemaining:0,selectedThisTurn:false,usedAtkDef:false,dead:false};
+    rationalityTriggers:0,koyukiShotUsed:false,usedSkillIdsThisTurn:[],nextTurnRationality:null,nextTurnDefenseUp:0,nextTurnDamageTaken:0,forcedAttackTargetUid:null,supBarrierAmount:0,supBarrierRemaining:0,selectedThisTurn:false,usedAtkDef:false,dead:false};
 }
 function getStack(unit,id){return unit.statuses[id]?.value||0;}
 function addStack(unit,id,value){const def=EFFECT_CATALOG[id];if(!def)return;const old=getStack(unit,id);unit.statuses[id]={value:clamp(old+value,0,def.max),duration:"turn"};if(unit.statuses[id].value<=0)delete unit.statuses[id];}
@@ -1744,7 +1785,15 @@ function reserveForSkill(unit,skill){const r=getVirtualResources(unit),c=skill.c
   return {mystery:m,ammo:a};
 }
 function tagAllowed(unit,skill){const isActor=unit.selectedThisTurn;const tags=skill.tags||[];if(tags.includes("行動")&&!isActor)return false;if(tags.includes("支援")&&isActor)return false;return true;}
-function getAvailableSkills(unit){return student(unit).skills.filter(s=>tagAllowed(unit,s)&&reserveForSkill(unit,s)!==null&&(!(s.tags||[]).some(t=>t==="Atk"||t==="Def")||!unit.queue.some(q=>q.tags?.some(t=>t==="Atk"||t==="Def")))&&(!(s.maxUses>0)||unit.queue.filter(q=>q.skillId===s.id).length<s.maxUses));}
+function hasSkillBeenUsedThisTurn(unit,skillId){
+  return (unit.usedSkillIdsThisTurn||[]).includes(skillId)||(unit.queue||[]).some(q=>q.skillId===skillId);
+}
+function markSkillUsedThisTurn(unit,skillId){
+  unit.usedSkillIdsThisTurn??=[];
+  if(!unit.usedSkillIdsThisTurn.includes(skillId))unit.usedSkillIdsThisTurn.push(skillId);
+}
+function isSkillPendingForUnit(unit,skillId){const b=app.battle;return !!(b&&b.currentCommandUid===unit.uid&&b.pendingSkillId===skillId);}
+function getAvailableSkills(unit){return student(unit).skills.filter(s=>!hasSkillBeenUsedThisTurn(unit,s.id)&&!isSkillPendingForUnit(unit,s.id)&&tagAllowed(unit,s)&&reserveForSkill(unit,s)!==null&&(!(s.tags||[]).some(t=>t==="Atk"||t==="Def")||!unit.queue.some(q=>q.tags?.some(t=>t==="Atk"||t==="Def")))&&(!(s.maxUses>0)||unit.queue.filter(q=>q.skillId===s.id).length<s.maxUses));}
 function pushLog(text,kind=""){const b=app.battle;if(!b)return;b.log.push({text,kind});if(b.log.length>130)b.log=b.log.slice(-130);}
 function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory="",amount=0,hitIndex=null,hitTotal=null,down=false,attr=null,parallelKey=null}){
   const b=app.battle;if(!b)return;
@@ -1963,16 +2012,16 @@ function currentSkillTargetOk(skill,unit,target){if(!target||target.hp<=0)return
   if(skill.target==="ally"||skill.target==="allyAction")return target.side!==side?false:(skill.target==="allyAction"?target.selectedThisTurn:true);
   return skill.target==="none";
 }
-function queuePlayerSkill(skill){const b=app.battle,unit=findUnit(b.currentCommandUid);if(!unit)return;const reserve=reserveForSkill(unit,skill);if(!reserve)return;
+function queuePlayerSkill(skill){const b=app.battle,unit=findUnit(b.currentCommandUid);if(!unit||b.pendingSkillId||!getAvailableSkills(unit).some(s=>s.id===skill.id))return;const reserve=reserveForSkill(unit,skill);if(!reserve)return;
   if(isP2PBattle()&&app.network.role==="guest"){
     if(skill.target==="none"){sendNetworkMessage({type:"remoteQueueSkill",skillId:skill.id});return;}
     b.pendingSkillId=skill.id;b.pendingReserve=reserve;sendNetworkMessage({type:"remoteSelectSkill",skillId:skill.id});renderBattle();return;
   }
   const entry={skillId:skill.id,targetUid:null,reserve,tags:skill.tags};
-  if(skill.target==="none"){unit.queue.push(entry);if(skill.tags.some(t=>t==="Atk"||t==="Def"))unit.usedAtkDef=true;b.pendingSkillId=null;renderBattle();return;}
+  if(skill.target==="none"){unit.queue.push(entry);markSkillUsedThisTurn(unit,skill.id);if(skill.tags.some(t=>t==="Atk"||t==="Def"))unit.usedAtkDef=true;b.pendingSkillId=null;renderBattle();return;}
   b.pendingSkillId=skill.id;b.pendingReserve=reserve;renderBattle();
 }
-function selectCommandTarget(targetUid){const b=app.battle,unit=findUnit(b.currentCommandUid),skill=student(unit).skills.find(s=>s.id===b.pendingSkillId);if(!skill)return;const target=findUnit(targetUid);if(!currentSkillTargetOk(skill,unit,target))return;
+function selectCommandTarget(targetUid){const b=app.battle,unit=findUnit(b.currentCommandUid),skill=unit&&b.pendingSkillId?student(unit).skills.find(s=>s.id===b.pendingSkillId):null;if(!skill||hasSkillBeenUsedThisTurn(unit,skill.id))return;const target=findUnit(targetUid);if(!currentSkillTargetOk(skill,unit,target))return;
   if(isP2PBattle()&&app.network.role==="guest"){sendNetworkMessage({type:"remoteTarget",targetUid});return;}
   if(target.side!==unit.side&&getStack(unit,"rationalAction")>0&&target.speed<unit.speed){
     target.forcedAttackTargetUid=unit.uid;
@@ -1987,7 +2036,7 @@ function selectCommandTarget(targetUid){const b=app.battle,unit=findUnit(b.curre
     }
     pushLog(`${unit.name}「合理的な行動」：速度の低い${target.name}の攻撃対象を${unit.name}に変更。${redirected?`予約済み攻撃${redirected}件を変更。`:""}`,"good");
   }
-  unit.queue.push({skillId:skill.id,targetUid,reserve:b.pendingReserve,tags:skill.tags});if(skill.tags.some(t=>t==="Atk"||t==="Def"))unit.usedAtkDef=true;b.pendingSkillId=null;b.pendingReserve=null;
+  unit.queue.push({skillId:skill.id,targetUid,reserve:b.pendingReserve,tags:skill.tags});markSkillUsedThisTurn(unit,skill.id);if(skill.tags.some(t=>t==="Atk"||t==="Def"))unit.usedAtkDef=true;b.pendingSkillId=null;b.pendingReserve=null;
   if(isP2PBattle()&&app.network.role==="host"&&unit.side===0&&target.side===1)sendNetworkMessage({type:"targetReveal",attackerUid:unit.uid,targetUid:target.uid,skillName:skill.name});
   renderBattle();}
 function finishCurrentCommand(){const b=app.battle;if(isP2PBattle()&&app.network.role==="guest"){sendNetworkMessage({type:"remoteFinish"});$("#commandArea").innerHTML='<div class="command-hint">指揮を送信しました。ホストの処理を待っています。</div>';return;}b.pendingSkillId=null;b.pendingReserve=null;b.commandIndex++;processCommandQueue();}
@@ -2001,7 +2050,7 @@ function chooseCpuCommand(unit){const skills=getAvailableSkills(unit);if(!skills
     if(!target&&list.length)target=randomItem(list);
   }
   if(chosen.target!=="none"&&!target)return;
-  unit.queue.push({skillId:chosen.id,targetUid:target?.uid||null,reserve,tags:chosen.tags});if(chosen.tags.some(t=>t==="Atk"||t==="Def"))unit.usedAtkDef=true;
+  unit.queue.push({skillId:chosen.id,targetUid:target?.uid||null,reserve,tags:chosen.tags});markSkillUsedThisTurn(unit,chosen.id);if(chosen.tags.some(t=>t==="Atk"||t==="Def"))unit.usedAtkDef=true;
 }
 function processCommandQueue(){const b=app.battle;if(!b)return;
   if(b.commandIndex>=b.commandOrder.length){executeRoundActions();return;}
@@ -2077,7 +2126,7 @@ function randomGain(unit){const s=student(unit);let pool=[...s.mysteryPool];if(u
   return randomItem(pool)||0;
 }
 function startTurn(){const b=app.battle;if(!b)return;b.turn++;b.phase="ターン開始";pushLog(`── 第${b.turn}ターン開始 ──`,"phase");
-  for(const unit of b.units){unit.queue=[];unit.usedAtkDef=false;unit.selectedThisTurn=false;unit.rationalityTriggers=0;unit.koyukiShotUsed=false;}
+  for(const unit of b.units){unit.queue=[];unit.usedSkillIdsThisTurn=[];unit.usedAtkDef=false;unit.selectedThisTurn=false;unit.rationalityTriggers=0;unit.koyukiShotUsed=false;}
   for(const unit of b.units.filter(u=>u.hp>0)){
     if(unit.nextTurnRationality){const fronts=aliveTeam(unit.side).filter(x=>x.role==="front");for(let i=0;i<unit.nextTurnRationality.count;i++){const t=randomItem(fronts);if(t)addStack(t,"rationality",unit.nextTurnRationality.amount);}unit.nextTurnRationality=null;}
     if(unit.nextTurnDefenseUp>0){addStack(unit,"defenseUp",unit.nextTurnDefenseUp);pushLog(`${unit.name}：基本防御数値増加${unit.nextTurnDefenseUp}。`,`good`);unit.nextTurnDefenseUp=0;}
@@ -2256,10 +2305,13 @@ function unitCardHtml(u){const batt=app.battle;const cue=batt?.visual;const show
   }).join(""):"";
   const pendingSkill=isCommanding&&batt.pendingSkillId?student(u).skills.find(x=>x.id===batt.pendingSkillId):null;
   const reservationMarkup=(reservations||pendingSkill)?`<div class="unit-reservations" aria-label="予約した行動"><span class="unit-reservation-label">${reservations?"予約行動":"行動選択"}</span>${reservations||""}${pendingSkill?`<span class="unit-reservation-chip pending" title="対象選択中：${escapeHtml(pendingSkill.name)}"><b>…</b><span class="unit-reservation-name">${escapeHtml(pendingSkill.name)}</span><small>対象選択中</small></span>`:""}</div>`:"";
-  const phaseBadge=isCommanding?'<span class="unit-badge">指揮中</span>':actionRole?`<span class="unit-badge">${u.role==="front"?"前衛":"後衛"}・行動選択</span>`:isSelected?'<span class="unit-badge">行動</span>':cue?.actorUid===u.uid?'<span class="unit-badge">実行中</span>':u.side!==localSide()?'<span class="unit-badge enemy">相手</span>':'';
-  return `<button class="${classes}" data-unit="${u.uid}" ${dead?"disabled":""} aria-pressed="${actionRole||isCommanding?"true":"false"}" aria-label="${escapeHtml(u.name)} ${isCommanding?"指揮中":actionRole?"行動選択中":""} HP ${shown.hp}/${u.maxHp}">
+  const isEnemy=u.side!==localSide();
+  const speedMarkup=isEnemy?`<span class="enemy-speed-pill" title="敵の速度 ${u.speed}" aria-label="敵の速度 ${u.speed}"><small>速</small><b>${u.speed}</b></span>`:"";
+  const roleMeta=`${u.role==="front"?"前衛":"後衛"}${isEnemy?"":` / 速${u.speed}`}`;
+  const phaseBadge=cue?.actorUid===u.uid?'<span class="unit-badge">実行中</span>':isEnemy?"":isCommanding?'<span class="unit-badge">指揮中</span>':actionRole?`<span class="unit-badge">${u.role==="front"?"前衛":"後衛"}・行動選択</span>`:isSelected?'<span class="unit-badge">行動</span>':'';
+  return `<button class="${classes}" data-unit="${u.uid}" ${dead?"disabled":""} aria-pressed="${actionRole||isCommanding?"true":"false"}" aria-label="${escapeHtml(u.name)} ${isCommanding?"指揮中":actionRole?"行動選択中":""} HP ${shown.hp}/${u.maxHp} 速度 ${u.speed}">
     ${phaseBadge}
-    ${fxFloat}<div class="unit-top"><div class="unit-avatar"><img src="${studentSprite(u.studentId)}" alt=""></div><div class="unit-ident"><strong>${escapeHtml(u.name)}</strong><small>${u.role==="front"?"前衛":"後衛"} / 速${u.speed}</small></div></div>
+    ${fxFloat}<div class="unit-top"><div class="unit-avatar"><img src="${studentSprite(u.studentId)}" alt=""></div><div class="unit-ident"><strong>${escapeHtml(u.name)}</strong><small>${roleMeta}</small></div>${speedMarkup}</div>
     <div class="unit-meters"><div class="meter-label"><span>HP ${shown.hp}/${u.maxHp}</span><span>盾 ${shown.barrier}</span></div><div class="meter hp"><span style="width:${hpPct}%"></span></div></div>
     <div class="unit-stats"><span class="mini-stat myst">神秘 ${shown.mystery}/${u.maxMystery}</span><span class="mini-stat">弾 ${shown.ammo}/${u.maxAmmo}</span>${shown.barrier?`<span class="mini-stat barrier">バリア ${shown.barrier}</span>`:""}<span class="mini-stat unit-effects-trigger" data-view-effects="${u.uid}" role="button" tabindex="0" aria-label="${escapeHtml(u.name)}の付与効果を確認" title="付与効果を確認">効果 <b>${getUnitEffectEntries(u).length}</b></span></div>
     ${statuses.length?`<div class="unit-stats">${statuses.slice(0,3).map(s=>`<span class="mini-stat">${escapeHtml(s)}</span>`).join("")}</div>`:""}
@@ -2380,6 +2432,12 @@ function cxResetNow(){ // 戦闘開始・撤退時：状態を完全に初期化
 /* ---------- 人物（立ち絵＋ネームプレート） ---------- */
 function cxRoleLabel(role,attack){return role==="actor"?(attack?"⚔ 攻撃側":"✦ 発動者"):(attack?"◎ 対象":"◎ 効果対象");}
 function cxTeamLabel(unit){return `${unit.side===localSide()?"味方":"相手"}・${unit.role==="front"?"前衛":"後衛"}`;}
+function cxSetLaneFaction(role,unit){
+  const lane=role==="actor"?CX.laneA:CX.laneT;if(!lane||!unit)return;
+  const faction=unit.side===localSide()?"ally":"enemy";
+  lane.dataset.faction=faction;
+  lane.style.setProperty("--cx-team-rgb",faction==="ally"?"48,158,255":"244,62,78");
+}
 function cxPlateHtml(unit){
   return `<div class="cx-plate"><div class="cx-tags"><span class="cx-role"></span><span class="cx-team">${cxTeamLabel(unit)}</span></div>
     <strong class="cx-pname">${escapeHtml(unit.name)}</strong>
@@ -2387,10 +2445,11 @@ function cxPlateHtml(unit){
 }
 function cxEnsurePerson(role,unit){
   const lane=role==="actor"?CX.laneA:CX.laneT,slot=lane.querySelector(".cx-slot");
+  const faction=unit.side===localSide()?"ally":"enemy";
   const cur=slot.querySelector(".cx-person:not(.is-leave)");
-  if(cur&&cur.dataset.uid===unit.uid)return cur;
+  if(cur&&cur.dataset.uid===unit.uid){cur.dataset.faction=faction;return cur;}
   if(cur){cur.classList.add("is-leave");setTimeout(()=>cur.remove(),CUT_IN.leaveMs*cxSpeed());}
-  const el=document.createElement("div");el.className="cx-person is-enter";el.dataset.uid=unit.uid;
+  const el=document.createElement("div");el.className="cx-person is-enter";el.dataset.uid=unit.uid;el.dataset.faction=faction;
   el.innerHTML=`<div class="cx-art"><img src="${studentSprite(unit.studentId)}" alt="${escapeHtml(unit.name)}の立ち絵"></div>${cxPlateHtml(unit)}`;
   slot.appendChild(el);
   const done=()=>el.classList.remove("is-enter");
@@ -2405,8 +2464,8 @@ function cxVitals(el,unit,snap){
 }
 function cxSyncSubs(subs){
   CX.host.classList.toggle("cx-has-subs",subs.length>0);
-  const key=subs.map(u=>u.uid).join(",");if(key===CX.subKey)return;CX.subKey=key;
-  CX.laneT.querySelector(".cx-subs").innerHTML=subs.map(u=>`<div class="cx-sub" data-uid="${u.uid}"><img src="${studentSprite(u.studentId)}" alt=""><span class="cx-sub-tag">SUB</span><em>${escapeHtml(u.name)}</em><i class="cx-sub-hp"><b></b></i></div>`).join("");
+  const key=subs.map(u=>`${u.uid}:${u.side===localSide()?"ally":"enemy"}`).join(",");if(key===CX.subKey)return;CX.subKey=key;
+  CX.laneT.querySelector(".cx-subs").innerHTML=subs.map(u=>`<div class="cx-sub" data-uid="${u.uid}" data-faction="${u.side===localSide()?"ally":"enemy"}"><img src="${studentSprite(u.studentId)}" alt=""><span class="cx-sub-tag">SUB</span><em>${escapeHtml(u.name)}</em><i class="cx-sub-hp"><b></b></i></div>`).join("");
 }
 function cxFootHtml(actor,main,subs,atk){
   const team=u=>`<em class="cx-f-team">${u.side===localSide()?"味方":"相手"}</em>`;
@@ -2422,6 +2481,8 @@ function cxApply(cue,actor,main,subs){
   host.classList.toggle("cx-solo",!main);
   const sn=u=>snap[u.uid]||u;
   const downNow=s=>s.hp<=0&&(cue.down||cue.kind!=="hit");
+  cxSetLaneFaction("actor",actor);
+  if(main)cxSetLaneFaction("target",main);
   const a=cxEnsurePerson("actor",actor);CX.actorUid=actor.uid;
   cxVitals(a,actor,sn(actor));a.querySelector(".cx-role").textContent=cxRoleLabel("actor",CX.attack);a.classList.toggle("is-down",downNow(sn(actor)));
   if(main){
@@ -2835,9 +2896,11 @@ function renderCommandArea(){const b=app.battle,area=$("#commandArea");if(b.resu
     const unit=findUnit(b.currentCommandUid);if(!unit){area.innerHTML="";return;}
     if(isP2PBattle()&&unit.side!==localSide()){area.innerHTML=`<div class="command-hint"><strong>相手の指揮中</strong><br>相手が速度順に行動を指示しています。内容はまだ表示されません。</div>`;return;}
     const sk=student(unit);const pskill=b.pendingSkillId&&sk.skills.find(x=>x.id===b.pendingSkillId);const available=getAvailableSkills(unit);
+    const availableIds=new Set(available.map(s=>s.id));const usedIds=new Set([...(unit.usedSkillIdsThisTurn||[]),...(unit.queue||[]).map(q=>q.skillId)]);
+    const displaySkills=sk.skills.filter(s=>availableIds.has(s.id)||usedIds.has(s.id));
     const queueText=unit.queue.length?unit.queue.map(q=>sk.skills.find(s=>s.id===q.skillId)?.name).join(" → "):"未予約";
     area.innerHTML=`<div class="command-hint">指揮順 ${b.commandIndex+1}/${b.commandOrder.length}。速度の遅い順に処理中です。相手の指揮内容は原則表示されません。</div><div class="command-actor"><div class="portrait"><img src="${studentSprite(unit.studentId)}" alt=""></div><div><strong>${unit.name} の指揮</strong><small>${unit.role==="front"?"前衛":"後衛"}／速度 ${unit.speed}／${unit.selectedThisTurn?"行動指定あり":"行動指定なし"}</small></div></div>
-    ${pskill?`<div class="command-hint">「${pskill.name}」の対象をタップしてください。${pskill.target.includes("enemy")?"相手チーム":"味方チーム"}から選択。</div>`:`<div class="skill-icon-legend" aria-label="スキルアイコン凡例"><span class="legend-item"><i class="skill-icon action">◎</i>行動</span><span class="legend-item"><i class="skill-icon support">✚</i>支援</span><span class="legend-item"><i class="skill-icon support-action">↯</i>支援行動</span><span class="legend-item"><i class="skill-icon atk">⚔</i>Atk</span><span class="legend-item"><i class="skill-icon def">⬡</i>Def</span></div><div class="command-hint skill-tap-guide">スキルをタップすると詳細を確認できます。詳細画面から使用するスキルを予約します。</div><div class="skill-grid">${available.map(s=>`<button class="skill-btn skill-inspect-btn" type="button" data-skill-detail="${s.id}" aria-label="${escapeHtml(s.name)}の詳細を確認"><span class="skill-btn-head">${skillIconMarkup(s.tags)}<strong>${escapeHtml(s.name)}</strong></span><span class="skill-cost">${escapeHtml(skillCostText(s,unit))}</span><span class="skill-tags">${s.tags.map(escapeHtml).join("・")}</span><span class="skill-open-mark">詳細を見る ›</span></button>`).join("")||'<div class="note">現在使用可能なスキルはありません。</div>'}</div>`}
+    ${pskill?`<div class="command-hint">「${pskill.name}」の対象をタップしてください。${pskill.target.includes("enemy")?"相手チーム":"味方チーム"}から選択。</div>`:`<div class="skill-icon-legend" aria-label="スキルアイコン凡例"><span class="legend-item"><i class="skill-icon action">◎</i>行動</span><span class="legend-item"><i class="skill-icon support">✚</i>支援</span><span class="legend-item"><i class="skill-icon support-action">↯</i>支援行動</span><span class="legend-item"><i class="skill-icon atk">⚔</i>Atk</span><span class="legend-item"><i class="skill-icon def">⬡</i>Def</span></div><div class="command-hint skill-tap-guide">スキルをタップすると詳細を確認できます。詳細画面から使用するスキルを予約します。</div><div class="skill-grid">${displaySkills.map(s=>{const used=usedIds.has(s.id);return `<button class="skill-btn skill-inspect-btn ${used?"used-this-turn":""}" type="button" data-skill-detail="${s.id}" aria-label="${escapeHtml(s.name)}${used?"・このターン使用済み":"の詳細を確認"}" ${used?"disabled":""}><span class="skill-btn-head">${skillIconMarkup(s.tags)}<strong>${escapeHtml(s.name)}</strong></span><span class="skill-cost">${escapeHtml(skillCostText(s,unit))}</span><span class="skill-tags">${s.tags.map(escapeHtml).join("・")}</span><span class="skill-open-mark">${used?"このターン使用済み":"詳細を見る ›"}</span></button>`;}).join("")||'<div class="note">現在使用可能なスキルはありません。</div>'}</div>`}
     <div class="command-actions"><span class="queued">予約：${queueText}</span><button class="primary" id="finishCommand">${unit.queue.length?"この生徒の指揮を確定":"指揮をパス"}</button></div>`;return;
   }
   if(b.waitingNextTurn){if(isP2PBattle()&&app.network.role==="guest"){area.innerHTML='<div class="command-hint"><strong>ターン終了</strong><br>次ターンの開始をホストから受信しています。</div>';return;}area.innerHTML=`<div class="command-hint"><strong>ターン終了</strong><br>行動終了・ターン終了処理が完了しました。次のターンへ進みます。</div><div class="command-actions"><span class="queued">戦闘は継続中</span><button class="primary" id="nextTurn">次のターンへ →</button></div>`;return;}
