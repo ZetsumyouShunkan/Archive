@@ -1434,6 +1434,37 @@ body.battle-active .unit-ident{flex:1 1 auto;min-width:0;}
 @keyframes cxFactionAura{from{opacity:.48;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.cx-person:before{animation:none;opacity:.72;}}
 
+
+/* パッシブ連動スキル専用のキャラクター前置き演出 */
+.cx-passive-intro{position:absolute;inset:0;z-index:46;display:grid;place-items:center;overflow:hidden;pointer-events:none;animation:cxPsiRoot var(--ps-time,860ms) cubic-bezier(.16,.78,.22,1) both;}
+@keyframes cxPsiRoot{0%{opacity:0}12%{opacity:1}76%{opacity:1}100%{opacity:0}}
+.cx-psi-aura{position:absolute;left:50%;top:48%;width:min(76vw,68vh,680px);aspect-ratio:1;border:2px solid color-mix(in srgb,var(--ps-accent) 85%,white);border-radius:50%;background:radial-gradient(circle,transparent 40%,color-mix(in srgb,var(--ps-accent) 10%,transparent) 58%,transparent 70%);box-shadow:0 0 30px color-mix(in srgb,var(--ps-accent) 68%,transparent),inset 0 0 30px color-mix(in srgb,var(--ps-accent) 30%,transparent);transform:translate(-50%,-50%) scale(.42);animation:cxPsiAura var(--ps-time,860ms) cubic-bezier(.12,.8,.2,1) both;}
+@keyframes cxPsiAura{18%{opacity:1;transform:translate(-50%,-50%) scale(.78)}72%{opacity:.82;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.24)}}
+.cx-psi-orbit{position:absolute;left:50%;top:48%;width:min(88vw,78vh,760px);aspect-ratio:1;border:1px dashed color-mix(in srgb,var(--ps-secondary) 82%,white);border-radius:50%;opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.62);animation:cxPsiOrbit var(--ps-time,860ms) linear both;}
+.cx-psi-orbit.orbit-b{width:min(58vw,54vh,520px);border-style:solid;border-width:1px;animation-direction:reverse;}
+@keyframes cxPsiOrbit{12%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) rotate(155deg) scale(1.18)}}
+.cx-psi-scan{position:absolute;left:0;right:0;top:48%;height:2px;background:linear-gradient(90deg,transparent,var(--ps-accent),#fff,var(--ps-secondary),transparent);box-shadow:0 0 18px var(--ps-accent);opacity:0;animation:cxPsiScan var(--ps-time,860ms) ease-out both;}
+@keyframes cxPsiScan{18%{opacity:.9;transform:scaleX(.15)}55%{opacity:.85;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+.cx-psi-band{position:absolute;left:50%;top:48%;width:min(90vw,820px);padding:clamp(11px,2vw,20px) clamp(17px,4vw,42px);display:flex;flex-direction:column;align-items:center;gap:clamp(3px,.7vw,8px);text-align:center;color:#fff;background:linear-gradient(100deg,transparent,rgba(3,12,26,.9) 13%,rgba(6,17,34,.94) 87%,transparent);border-top:1px solid color-mix(in srgb,var(--ps-accent) 80%,white);border-bottom:1px solid color-mix(in srgb,var(--ps-secondary) 80%,white);box-shadow:0 0 25px color-mix(in srgb,var(--ps-accent) 24%,transparent);transform:translate(-50%,-50%) scaleX(.35);opacity:0;animation:cxPsiBand var(--ps-time,860ms) cubic-bezier(.12,.82,.2,1) both;}
+@keyframes cxPsiBand{16%{opacity:1;transform:translate(-50%,-50%) scaleX(1.04)}30%{transform:translate(-50%,-50%) scaleX(1)}76%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.02)}}
+.cx-psi-band small{font-size:clamp(7px,1vw,11px);font-weight:1000;letter-spacing:.2em;color:var(--ps-accent);text-shadow:0 0 9px var(--ps-accent);}
+.cx-psi-band strong{font-size:clamp(20px,4.8vw,44px);line-height:1.1;font-weight:1000;letter-spacing:.035em;text-shadow:0 3px 12px #000,0 0 16px color-mix(in srgb,var(--ps-accent) 48%,transparent);}
+.cx-psi-band em{font-size:clamp(9px,1.4vw,14px);font-style:normal;font-weight:900;color:#e3f3ff;}
+.cx-psi-band b{font-size:clamp(7px,.95vw,10px);letter-spacing:.22em;color:var(--ps-secondary);opacity:.9;}
+.cx-psi-deco{position:absolute;inset:12% 7%;display:flex;align-items:center;justify-content:space-between;color:var(--ps-secondary);font-size:clamp(18px,4vw,38px);text-shadow:0 0 14px var(--ps-secondary);opacity:0;animation:cxPsiDeco var(--ps-time,860ms) ease-out both;}
+.cx-psi-deco span:nth-child(2),.cx-psi-deco span:nth-child(4){align-self:flex-end;}
+@keyframes cxPsiDeco{15%{opacity:.9}75%{opacity:.75}100%{opacity:0;transform:scale(1.15) rotate(8deg)}}
+.cx-passive-intro.yuuka-iff .cx-psi-aura{border-radius:22%;border-style:double;border-width:4px;transform:translate(-50%,-50%) rotate(45deg) scale(.45);}
+.cx-passive-intro.yuuka-iff .cx-psi-orbit{border-radius:18%;}
+.cx-passive-intro.koyuki-special .cx-psi-aura{border-radius:16%;border-width:5px;border-style:double;transform:translate(-50%,-50%) rotate(45deg) scale(.5);}
+.cx-passive-intro.koyuki-special .cx-psi-orbit{border-radius:8%;border-style:dashed;}
+.cx-passive-intro.koyuki-special .cx-psi-band{clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%);}
+.cx-passive-intro.noa-gap .cx-psi-aura{border-radius:8%;border-style:dashed;}
+.cx-passive-intro.noa-gap .cx-psi-orbit{border-radius:4%;border-style:solid;}
+.cx-passive-intro.noa-gap .cx-psi-deco{font-size:clamp(24px,5vw,50px);}
+@media(max-width:600px){.cx-psi-band{top:47%;width:94%;padding:12px 10px}.cx-psi-deco{inset:18% 4%;}.cx-psi-orbit{width:min(94vw,66vh,520px)}.cx-psi-aura{width:min(82vw,62vh,470px)}}
+@media(prefers-reduced-motion:reduce){.cx-passive-intro,.cx-passive-intro *{animation-duration:1ms!important;animation-iteration-count:1!important}}
+
 </style>
 </head>
 <body>
@@ -1602,7 +1633,7 @@ const STUDENT_CONTENT = {
       {id:"yuuka_shot",name:"ロジック&リーズン",tags:["行動","Atk"],target:"enemy",cost:{ammoMax:3,ammoMin:1},description:"弾丸を最大3消耗(最低1)。選択した相手キャラクター一体に爆発属性15×消耗数で連続攻撃。3回全て攻撃に成功したなら、神秘10獲得。連続攻撃時、マッチは攻撃回数分纏めて行う。",effect:"yuukaShot",shooting:true},
       {id:"yuuka_qed",name:"Q.E.D",tags:["行動"],target:"none",cost:{mysteryRule:"qed"},description:"神秘を10消耗。残り神秘が10以上なら10になるまで消耗。消耗値×2だけバリアを得る。バリアは体力減少時に代わりに数値を減少させる。",effect:"yuukaQed"},
       {id:"yuuka_iff",name:"I.F.F",tags:["支援行動","Atk"],target:"enemy",cost:{ammo:6,mysteryAllIfCalculation:4},description:"弾丸を6消耗(消耗できなければパッシブによっても発動しない)。弾丸を消耗したなら選択した相手一人に貫通属性10×6で連続攻撃。「計算通り」が4以上なら4消耗して選択した相手に爆発属性30で攻撃。神秘は「計算通り」が4の時のみ全て消耗し、このスキルで与えるダメージ+(消耗値×0.5%)。攻撃全てが的中すれば、神秘を5獲得。",effect:"yuukaIff"},
-      {id:"yuuka_sup",name:"S.U.P",tags:["支援行動"],target:"none",maxUses:1,cost:{},description:"このスキル使用時、保有する弾丸を全て消耗\n行動指定された前衛キャラクターに消耗値×1.5のバリアを付与(最大30)\n─この効果で付与したバリアはターン終了時に消滅。\nターン終了時、弾丸を最大まで獲得する。",effect:"yuukaSup"}
+      {id:"yuuka_sup",name:"S.U.P",tags:["支援行動","Def"],target:"none",maxUses:1,cost:{},description:"このスキル使用時、保有する弾丸を全て消耗\n行動指定された前衛キャラクターに消耗値×1.5のバリアを付与(最大30)\n─この効果で付与したバリアはターン終了時に消滅。\nターン終了時、弾丸を最大まで獲得する。",effect:"yuukaSup"}
     ]
   },
   koyuki:{
@@ -1721,6 +1752,7 @@ const CONTENT_HOOKS = {
       const skill=STUDENT_CONTENT.noa.skills.find(x=>x.id===skillId);
       if(!skill||target.hp<=0)continue;
       const ticket=registerTriggeredAction(noa,skill.name,skill.tags,`「書記の余裕」による自動射撃。対象：${target.name}。`);
+      if(skillId==="noa_gap")queuePassiveSpecialIntro(noa,"noaGap","隙だらけですよ！","書記の余裕：射撃に反応");
       noa.ammo=Math.max(0,noa.ammo-1);
       CONTENT_EFFECTS[skill.effect]({unit:noa,target,reserve:{ammo:1,mystery:0},api:makeApi(),skill,triggeredByPassive:true});
       finishTriggeredAction(ticket);
@@ -1795,20 +1827,34 @@ function markSkillUsedThisTurn(unit,skillId){
 function isSkillPendingForUnit(unit,skillId){const b=app.battle;return !!(b&&b.currentCommandUid===unit.uid&&b.pendingSkillId===skillId);}
 function getAvailableSkills(unit){return student(unit).skills.filter(s=>!hasSkillBeenUsedThisTurn(unit,s.id)&&!isSkillPendingForUnit(unit,s.id)&&tagAllowed(unit,s)&&reserveForSkill(unit,s)!==null&&(!(s.tags||[]).some(t=>t==="Atk"||t==="Def")||!unit.queue.some(q=>q.tags?.some(t=>t==="Atk"||t==="Def")))&&(!(s.maxUses>0)||unit.queue.filter(q=>q.skillId===s.id).length<s.maxUses));}
 function pushLog(text,kind=""){const b=app.battle;if(!b)return;b.log.push({text,kind});if(b.log.length>130)b.log=b.log.slice(-130);}
-function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory="",amount=0,hitIndex=null,hitTotal=null,down=false,attr=null,parallelKey=null}){
+function queueVisualCue({actor=null,target=null,kind="phase",title="行動処理",detail="",floatText="",floatKind="",mark="◆",duration=260,cinematic=false,cinematicTargetUids=null,cinematicMainTargetUid=null,cinematicActionName="",cinematicCategory="",amount=0,hitIndex=null,hitTotal=null,down=false,attr=null,parallelKey=null,specialIntroType=null,specialIntroSubtitle=""}){
   const b=app.battle;if(!b)return;
   const snapshot={};for(const u of b.units)snapshot[u.uid]={hp:u.hp,barrier:u.barrier,mystery:u.mystery,ammo:u.ammo};
   b.visualEvents??=[];
   const context=b.actionCinematicContext;
+  const isPassiveIntro=!!specialIntroType;
   const inheritsCinematic=!!(context&&actor?.uid===context.actorUid);
-  const showCinematic=cinematic||inheritsCinematic;
-  const targetUids=cinematicTargetUids??(inheritsCinematic?(context.targetUids||[]):(target?[target.uid]:[]));
-  const mainTargetUid=cinematicMainTargetUid??(inheritsCinematic?context.mainTargetUid:(target?.uid||null));
+  const showCinematic=cinematic||inheritsCinematic||isPassiveIntro;
+  // パッシブ専用前置きは発動者単独の立ち絵演出。親スキルのターゲットを引き継がない。
+  const targetUids=isPassiveIntro?[]:(cinematicTargetUids??(inheritsCinematic?(context.targetUids||[]):(target?[target.uid]:[])));
+  const mainTargetUid=isPassiveIntro?null:(cinematicMainTargetUid??(inheritsCinematic?context.mainTargetUid:(target?.uid||null)));
   const actionName=cinematicActionName||(inheritsCinematic?context.actionName:title);
   const category=cinematicCategory||(inheritsCinematic?context.cinematicCategory:"追撃／自動行動");
-  b.visualEvents.push({id:uid(),actionId:context?.actionId||null,cinematicActorUid:context?.actorUid||actor?.uid||null,actorUid:actor?.uid||null,targetUid:target?.uid||null,kind,title,detail,floatText,floatKind,mark,duration,snapshot,logIndex:b.log.length,
-    amount,hitIndex,hitTotal,down:!!down,attr:attr||context?.attr||null,cinematicIsAttack:!!context?.isAttack,parallelKey,
-    showCinematic,cinematicTargetUids:[...new Set(targetUids||[])],cinematicMainTargetUid:mainTargetUid,cinematicActionName:actionName,cinematicCategory:category});
+  b.visualEvents.push({id:uid(),actionId:isPassiveIntro?uid():(context?.actionId||null),cinematicActorUid:isPassiveIntro?(actor?.uid||context?.actorUid||null):(context?.actorUid||actor?.uid||null),actorUid:actor?.uid||null,targetUid:isPassiveIntro?null:(target?.uid||null),kind,title,detail,floatText,floatKind,mark,duration,snapshot,logIndex:b.log.length,
+    amount,hitIndex,hitTotal,down:!!down,attr:attr||context?.attr||null,cinematicIsAttack:isPassiveIntro?false:!!context?.isAttack,parallelKey,
+    showCinematic,cinematicTargetUids:[...new Set(targetUids||[])],cinematicMainTargetUid:mainTargetUid,cinematicActionName:actionName,cinematicCategory:category,
+    specialIntroType,specialIntroSubtitle});
+}
+function queuePassiveSpecialIntro(actor,type,skillName,subtitle){
+  const introMeta={
+    yuukaIff:{title:"I.F.F",detail:"パッシブスキル「最適解の導出」による自動追撃。",mark:"計"},
+    koyukiSpecial:{title:"一人だと思いましたか！？",detail:"パッシブ効果「バーン！」による追加攻撃。",mark:"!?"},
+    noaGap:{title:"隙だらけですよ！",detail:"パッシブスキル「書記の余裕」による自動射撃。",mark:"記"}
+  }[type];
+  if(!actor||!introMeta)return;
+  queueVisualCue({actor,kind:"passiveIntro",title:introMeta.title,detail:introMeta.detail,mark:introMeta.mark,duration:520,cinematic:true,
+    cinematicTargetUids:[],cinematicMainTargetUid:null,cinematicActionName:skillName||introMeta.title,cinematicCategory:"パッシブ専用演出",
+    specialIntroType:type,specialIntroSubtitle:subtitle||"パッシブスキル発動"});
 }
 const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
 function buildVisualPlaybackSteps(events){
@@ -1876,8 +1922,8 @@ function makeApi(){return {
   addBarrier(unit,n){unit.barrier+=n;},
   randomTargets(side,role,exclude=[]){let list=aliveTeam(side).filter(u=>!exclude.includes(u.uid));if(role==="front")list=list.filter(u=>u.role==="front");if(role==="back")list=list.filter(u=>u.role==="back");if(!list.length)return [];const target=randomItem(list);return target?[target]:[];},
   attack:performAttack,
-  koyukiSpecial(unit){const enemies=aliveTeam(unit.side===0?1:0);const targets=[];const pool=[...enemies];while(targets.length<3&&pool.length){const t=randomItem(pool);targets.push(t);pool.splice(pool.indexOf(t),1);}if(!targets.length)return;const ticket=registerTriggeredAction(unit,"一人だと思いましたか！？",["行動","Atk"],"「バーン！」の効果でランダムな敵へ3連撃を3回実行。");for(const target of targets){pushLog(`${unit.name}「一人だと思いましたか！？」→ ${target.name}。`,"phase");performAttack(unit,target,{attribute:"explosion",hits:[10,10,10],skill:"一人だと思いましたか！？"});}finishTriggeredAction(ticket);},
-  autoIff(unit,target){if(unit.ammo<6)return;const ticket=registerTriggeredAction(unit,"I.F.F",["支援行動","Atk"],"「計算通り」4以上で誘発した自動攻撃。");unit.ammo-=6;const calc=getStack(unit,"calculation");const spent=calc===4?this.spendMystery(unit,unit.mystery):0;const boost=1+spent*.005;let hits;if(calc>=4){removeStack(unit,"calculation",4);hits=[30];}else hits=Array(6).fill(10);const result=performAttack(unit,target,{attribute:calc>=4?"explosion":"pierce",hits,bonus:boost,skill:"I.F.F"});if(result.hits===hits.length)this.gainMystery(unit,5,"I.F.Fの攻撃全て的中");finishTriggeredAction(ticket);}
+  koyukiSpecial(unit){const enemies=aliveTeam(unit.side===0?1:0);const targets=[];const pool=[...enemies];while(targets.length<3&&pool.length){const t=randomItem(pool);targets.push(t);pool.splice(pool.indexOf(t),1);}if(!targets.length)return;const ticket=registerTriggeredAction(unit,"一人だと思いましたか！？",["行動","Atk"],"「バーン！」の効果でランダムな敵へ3連撃を3回実行。");queuePassiveSpecialIntro(unit,"koyukiSpecial","一人だと思いましたか！？","バーン！：追加攻撃シークエンス");for(const target of targets){pushLog(`${unit.name}「一人だと思いましたか！？」→ ${target.name}。`,"phase");performAttack(unit,target,{attribute:"explosion",hits:[10,10,10],skill:"一人だと思いましたか！？"});}finishTriggeredAction(ticket);},
+  autoIff(unit,target){if(unit.ammo<6)return;const ticket=registerTriggeredAction(unit,"I.F.F",["支援行動","Atk"],"「計算通り」4以上で誘発した自動攻撃。");queuePassiveSpecialIntro(unit,"yuukaIff","I.F.F","最適解の導出：自動追撃");unit.ammo-=6;const calc=getStack(unit,"calculation");const spent=calc===4?this.spendMystery(unit,unit.mystery):0;const boost=1+spent*.005;let hits;if(calc>=4){removeStack(unit,"calculation",4);hits=[30];}else hits=Array(6).fill(10);const result=performAttack(unit,target,{attribute:calc>=4?"explosion":"pierce",hits,bonus:boost,skill:"I.F.F"});if(result.hits===hits.length)this.gainMystery(unit,5,"I.F.Fの攻撃全て的中");finishTriggeredAction(ticket);}
 };}
 function actualDefenseValue(unit){return baseDefense(unit);}
 function calcDamage(attacker,target,attribute,base,bonus=1){const raw=base*damageMultiplier(attacker,attribute)*incomingMultiplier(target,attribute)*bonus;return Math.max(0,Math.round(raw));}
@@ -2355,7 +2401,7 @@ function renderBattle(){const b=app.battle;if(!b)return;renderTurnTimeline();con
    ・演出の長さ・色は下の CUT_IN で調整できる（数値は標準速度でのミリ秒。演出速度の設定が掛かる）。
    ===================================================================== */
 const CUT_IN={
-  hold:{actor:520,windup:640,attack:560,match:900,"match-lose":1000,evade:860,good:780,phase:560,end:340,
+  hold:{actor:520,windup:640,attack:560,match:900,"match-lose":1000,evade:860,good:780,phase:560,end:340,passiveIntro:900,
         hitSingle:820,hitMulti:440,hitMultiLast:760,down:1050,other:560},
   lingerMs:520,   // 最後の演出のあと、次の演出が来なければ閉じ始めるまでの猶予（＋ 340ms×速度）
   fadeMs:420,     // 閉じるフェードの長さ
@@ -2673,6 +2719,50 @@ function cxRibbon(cue){
   const e=document.createElement("div");e.className="cx-ribbon";e.textContent=cue.floatText&&cue.floatText!==cue.title?`${cue.title}　${cue.floatText}`:cue.title;
   CX.fx.appendChild(e);setTimeout(()=>e.remove(),1300*cxSpeed());
 }
+function cxPassiveIntro(cue){
+  if(!CX.stage||!CX.fx)return;
+  const actor=findUnit(cue.cinematicActorUid||cue.actorUid);
+  if(!actor)return;
+  const type=cue.specialIntroType;
+  const presets={
+    yuukaIff:{theme:"yuuka-iff",kicker:"OPTIMAL SOLUTION",stamp:"CALCULATION / I.F.F",secondary:"#78d9ff",particles:34},
+    koyukiSpecial:{theme:"koyuki-special",kicker:"BURN MODE / BONUS ACTION",stamp:"EXTRA ATTACK",secondary:"#ff9a55",particles:42},
+    noaGap:{theme:"noa-gap",kicker:"SEMINAR PASSIVE / QUICK RESPONSE",stamp:"REC ● AUTOMATIC SHOT",secondary:"#b5a0ff",particles:30}
+  };
+  const preset=presets[type];if(!preset)return;
+  const r=CX.stage.getBoundingClientRect(),x=r.width*.5,y=r.height*.49,k=cxK();
+  const faction=actor.side===localSide()?"#67c8ff":"#ff6674";
+  const color2=preset.secondary;
+  cxScreenFlash(faction,.24);
+  cxRing(x,y, faction, Math.min(r.width,r.height)*.72,{bw:5,d:.82});
+  cxRing(x,y,color2,Math.min(r.width,r.height)*.48,{bw:3,d:.74,dl:.06});
+  cxSparks(x,y,{n:preset.particles,color:faction,len:[30,92],r1:[100,245],th:[2,5],d:.78});
+  cxSparks(x,y,{n:Math.round(preset.particles*.55),color:color2,len:[22,70],r1:[80,195],th:[2,4],d:.72,dl:.06});
+  const overlay=document.createElement("div");
+  overlay.className=`cx-passive-intro ${preset.theme}`;
+  overlay.style.setProperty("--ps-accent",faction);
+  overlay.style.setProperty("--ps-secondary",color2);
+  overlay.style.setProperty("--ps-time",`${860*cxSpeed()}ms`);
+  const safeTitle=escapeHtml(cue.cinematicActionName||cue.title||"パッシブスキル");
+  const safeSubtitle=escapeHtml(cue.specialIntroSubtitle||"パッシブスキル発動");
+  overlay.innerHTML=`<i class="cx-psi-aura" aria-hidden="true"></i><i class="cx-psi-orbit orbit-a" aria-hidden="true"></i><i class="cx-psi-orbit orbit-b" aria-hidden="true"></i><i class="cx-psi-scan" aria-hidden="true"></i><div class="cx-psi-deco" aria-hidden="true"><span>✦</span><span>◆</span><span>✧</span><span>◇</span></div><div class="cx-psi-band"><small>${preset.kicker}</small><strong>${safeTitle}</strong><em>${safeSubtitle}</em><b>${preset.stamp}</b></div>`;
+  CX.fx.appendChild(overlay);
+  setTimeout(()=>overlay.remove(),900*cxSpeed());
+  if(type==="yuukaIff"){
+    cxRing(x,y,faction,Math.min(r.width,r.height)*.32,{bw:2,d:.66,dl:.1,cls:"in"});
+    cxRing(x,y,"#ffffff",Math.min(r.width,r.height)*.18,{bw:2,d:.55,dl:.18});
+    let data="";for(let i=0;i<10;i++)data+=`<i class="fx-mote" style="--dx:${cxRand(-r.width*.22,r.width*.22)}px;--sz:${cxRand(5,10)}px;--c:${i%2?faction:"#ffffff"};--d:${cxRand(.5,.9)}s;--dl:${cxRand(0,.18)}s"></i>`;
+    cxFxAdd(data,x,y-r.height*.12,"",1000);
+  }else if(type==="koyukiSpecial"){
+    cxRing(x,y,color2,Math.min(r.width,r.height)*.58,{bw:7,d:.48,dl:.04});
+    let cards="";for(let i=0;i<9;i++)cards+=`<i class="fx-debris" style="--dx:${cxRand(-r.width*.34,r.width*.34)}px;--dy:${cxRand(-r.height*.28,r.height*.28)}px;--sz:${cxRand(8,19)}px;--c:${i%2?color2:faction};--d:${cxRand(.55,.95)}s"></i>`;
+    cxFxAdd(cards,x,y,"",1250);
+  }else if(type==="noaGap"){
+    const cross=`<i class="fx-lock" style="--c:${faction};--s:${Math.min(r.width,r.height)*.48}px"></i><i class="fx-lock" style="--c:${color2};--s:${Math.min(r.width,r.height)*.32}px;animation-delay:.12s"></i>`;
+    cxFxAdd(cross,x,y,"",1050);
+    cxScreenFlash(color2,.16);
+  }
+}
 function cxSkillAccent(cue){
   if(!cue.showCinematic)return;
   const k=cxK(),attr=cue.attr||CX.attr||"explosion",col=(CUT_IN.attr[attr]||CUT_IN.attr.explosion).c;
@@ -2716,6 +2806,7 @@ function cxHandleCue(cue){
     case "match":cxClash(cue,false);break;
     case "match-lose":cxClash(cue,true);break;
     case "good":cxBuff(cue);break;
+    case "passiveIntro":cxPassiveIntro(cue);break;
     case "phase":cxRibbon(cue);break;
     case "end":cxPose(aUid,"");break;
     default:break;
