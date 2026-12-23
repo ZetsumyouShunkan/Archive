@@ -1526,7 +1526,7 @@ body.battle-active .unit-ident{flex:1 1 auto;min-width:0;}
         </section>
       </aside>
     </div>
-    <p class="footer-note">Fan-made prototype. Not affiliated with NEXON Games or Yostar. 早瀬ユウカは専用立ち絵、黒崎コユキは共通仮立ち絵を使用しています。</p>
+    <p class="footer-note">Fan-made prototype. Not affiliated with NEXON Games or Yostar. 早瀬ユウカ・黒崎コユキは専用立ち絵、その他の生徒は共通仮立ち絵を使用しています。</p>
   </section>
 
   <section id="battleScreen" data-mobile-pane="command">
@@ -1588,8 +1588,9 @@ body.battle-active .unit-ident{flex:1 1 auto;min-width:0;}
    生徒追加・性能調整は下部の CONTENT ZONE を編集する。
    ===================================================================== */
 const DEFAULT_SPRITE_DATA = "default_sprite_data.png";
-const YUUKA_SPRITE_DATA = "yuuka_sprite_data.webp";
-const studentSprite = id => id === "yuuka" ? YUUKA_SPRITE_DATA : DEFAULT_SPRITE_DATA;
+const YUUKA_SPRITE_DATA = "yuuka_sprite_data.png";
+const KOYUKI_SPRITE_DATA = "koyuki_sprite_data.png";
+const studentSprite = id => id === "yuuka" ? YUUKA_SPRITE_DATA : id === "koyuki" ? KOYUKI_SPRITE_DATA : DEFAULT_SPRITE_DATA;
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const clone = value => JSON.parse(JSON.stringify(value));
