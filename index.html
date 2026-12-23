@@ -1640,10 +1640,10 @@ const STUDENT_CONTENT = {
   koyuki:{
     id:"koyuki",name:"黒崎コユキ",school:"ミレニアムサイエンススクール／セミナー",frontBack:"前衛・後衛",hp:410,
     defense:{explosion:130,pierce:120,mystic:180},speed:12,mysteryPool:[10,10,10,20,20,30],maxMystery:30,maxAmmo:25,baseDefense:20,
-    passiveName:"ミラクルを信じてますか？／はっちゃ！",passiveDescription:"ターン終了時、神秘を全て消耗して(消耗値/10)人のランダムな味方に次のターン「基本防御数値増加」を消耗値/5だけ付与。神秘の消耗量が10なら「こんな時のために」を1獲得する。\n攻撃的中時、対象生徒の爆発防御率が100%以下なら「耐性弱化─爆発」を1付与する。ターン開始時「こんな時のために」が3なら「バーン！」を獲得する。",
+    passiveName:"ミラクルを信じてますか？／はっちゃ！",passiveDescription:"ターン終了時、神秘を全て消耗して(消耗値/10)人のランダムな味方に次のターン「基本防御数値増加」を消耗値/5だけ付与。神秘の消耗量が10か20なら「こんな時のために」を1獲得する。\n攻撃的中時、対象生徒の爆発防御率が100%以下なら「耐性弱化─爆発」を1付与する。ターン開始時「こんな時のために」が3なら「バーン！」を獲得する。",
     skills:[
       {id:"koyuki_shot",name:"マリ・ガン",tags:["行動","Atk"],target:"enemy",cost:{ammoMax:5,ammoOptional:true},description:"弾丸を最大5消耗(消耗できなくても発動)。選択した相手キャラクター一体を爆発属性10×消耗数で連続攻撃。ターン終了時、弾丸が0なら最大まで獲得する。",effect:"koyukiShot",shooting:true},
-      {id:"koyuki_tricky",name:"トリッキーな変数",tags:["行動","Atk"],target:"enemyFront",cost:{mysteryCheck:10,mysteryExact:true},description:"神秘が10なら使用可能(神秘は消耗しない)。指定した前衛1人をメイン、ランダムな敵1人をサブターゲットとして爆発属性15で攻撃。複数対象攻撃は一人のメインターゲットとそれ以外のサブターゲットを指定して攻撃し、マッチはメインターゲットのみが発生させられる。(ただし、サブターゲットも回避は可能)",effect:"koyukiTricky"},
+      {id:"koyuki_tricky",name:"トリッキーな変数",tags:["行動","Atk"],target:"enemyFront",cost:{mysteryCheck:10,mysteryExact:true},description:"神秘が10なら使用可能(神秘は消耗しない)。指定した前衛1人をメイン、ランダムな敵1人をサブターゲットとして爆発属性15で攻撃。複数対象攻撃は一人のメインターゲットとそれ以外のサブターゲットを指定して攻撃し、マッチはメインターゲットのみが発生させられる。(ただし、サブターゲットも回避は可能)\n使用時、「こんな時のために」を1獲得する。",effect:"koyukiTricky"},
       {id:"koyuki_chaos",name:"カオス理論",tags:["行動","Atk"],target:"enemyBack",cost:{mysteryCheck:20,mysteryExact:true},description:"神秘が20なら使用可能(神秘は消耗しない)。指定した後衛1人をメイン、ランダムな後衛1人をサブターゲットとして爆発属性30で攻撃。",effect:"koyukiChaos"},
       {id:"koyuki_dokkaan",name:"ドッカーン",tags:["行動","Atk"],target:"enemy",cost:{mysteryCheck:30,mysteryExact:true},description:"神秘が30なら使用可能(神秘は消耗しない)。指定した敵1人をメイン、ランダムな前衛1人と後衛一人をサブターゲットとして爆発属性50で攻撃。",effect:"koyukiDokkaan"}
     ]
@@ -1678,7 +1678,16 @@ const CONTENT_EFFECTS = {
   yuukaIff(ctx){const calc=ctx.api.getStack(ctx.unit,"calculation");const spent=calc===4?ctx.reserve.mystery:0;const boost=1+spent*.005;let hits;if(calc>=4){ctx.api.removeStack(ctx.unit,"calculation",4);hits=[30];}else hits=Array(6).fill(10);const result=ctx.api.attack(ctx.unit,ctx.target,{attribute:calc>=4?"explosion":"pierce",hits,bonus:boost,skill:"I.F.F"});if(result.hits===hits.length)ctx.api.gainMystery(ctx.unit,5,"I.F.Fの攻撃全て的中");if(spent>0)ctx.api.log(`I.F.F：神秘${spent}消耗、与ダメージ倍率 ${(boost*100).toFixed(1)}%。`);else ctx.api.log("I.F.F：神秘消費なし。");},
   yuukaSup(ctx){ctx.unit.supPending=true;ctx.api.log(`${ctx.unit.name}はS.U.Pを使用。直ちに弾丸を消耗し、行動指定された前衛へバリアを展開する。`,"good");queueVisualCue({actor:ctx.unit,target:ctx.unit,kind:"good",title:"S.U.P 発動",detail:"使用時に弾丸を消耗し、行動指定された前衛へバリアを付与。",mark:"SUP",duration:380});resolveSupOnUse();},
   koyukiShot(ctx){const n=ctx.reserve.ammo;const burn=ctx.api.getStack(ctx.unit,"burn")>0;const hits=Array.from({length:n},()=>10);if(n>0)ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits,skill:"マリ・ガン"});else ctx.api.log("マリ・ガン：弾丸がないため通常攻撃は発生しない。");ctx.unit.koyukiShotUsed=true;ctx.api.log(`マリ・ガン：弾丸${n}発を消耗。`);if(burn){ctx.api.removeStack(ctx.unit,"burn",1);ctx.api.log("「バーン！」を消費。追加スキル「一人だと思いましたか！？」を発動。","good");ctx.api.koyukiSpecial(ctx.unit);}},
-  koyukiTricky(ctx){ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[15],skill:"トリッキーな変数",subTargets:ctx.api.randomTargets(ctx.unit.side===0?1:0,"any",[ctx.target.uid])});},
+  koyukiTricky(ctx){
+    ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[15],skill:"トリッキーな変数",subTargets:ctx.api.randomTargets(ctx.unit.side===0?1:0,"any",[ctx.target.uid])});
+    const before=ctx.api.getStack(ctx.unit,"saving");
+    ctx.api.addStack(ctx.unit,"saving",1);
+    const gained=ctx.api.getStack(ctx.unit,"saving")-before;
+    if(gained>0){
+      ctx.api.log(`${ctx.unit.name}は「こんな時のために」を${gained}獲得。`,"good");
+      queueVisualCue({target:ctx.unit,kind:"good",title:"こんな時のために 獲得",detail:`${ctx.unit.name}が「こんな時のために」を${gained}獲得。`,mark:"幸",floatText:`こんな時のために +${gained}`,floatKind:"good",duration:360});
+    }
+  },
   koyukiChaos(ctx){ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[30],skill:"カオス理論",subTargets:ctx.api.randomTargets(ctx.unit.side===0?1:0,"back",[ctx.target.uid])});},
   koyukiDokkaan(ctx){ctx.api.removeStack(ctx.unit,"saving",99);const subs=[...ctx.api.randomTargets(ctx.unit.side===0?1:0,"front",[ctx.target.uid]),...ctx.api.randomTargets(ctx.unit.side===0?1:0,"back",[ctx.target.uid])];ctx.api.attack(ctx.unit,ctx.target,{attribute:"explosion",hits:[50],skill:"ドッカーン",subTargets:subs});},
   dummyShot(ctx){ctx.api.attack(ctx.unit,ctx.target,{attribute:"pierce",hits:[50],skill:"射撃"});},
@@ -1773,7 +1782,15 @@ const CONTENT_HOOKS = {
       const spent=api.spendMystery(unit,unit.mystery,"ミラクルを信じてますか？");
       const recipients=Math.floor(spent/10);const allies=api.team(unit.side).filter(x=>x.hp>0);
       for(let i=0;i<recipients;i++){const target=randomItem(allies);if(target){target.nextTurnDefenseUp=(target.nextTurnDefenseUp||0)+spent/5;queueVisualCue({actor:unit,target,kind:"good",title:"基本防御数値増加 予約",detail:`${target.name}に次ターン、基本防御数値 +${spent/5}。`,mark:"守",floatText:`防御 +${spent/5}`,floatKind:"good",duration:300});}}
-      if(spent===10)api.addStack(unit,"saving",1);
+      if(spent===10||spent===20){
+        const before=api.getStack(unit,"saving");
+        api.addStack(unit,"saving",1);
+        const gained=api.getStack(unit,"saving")-before;
+        if(gained>0){
+          api.log(`${unit.name}は「こんな時のために」を${gained}獲得。`,"good");
+          queueVisualCue({target:unit,kind:"good",title:"こんな時のために 獲得",detail:`神秘${spent}消耗により「こんな時のために」を${gained}獲得。`,mark:"幸",floatText:`こんな時のために +${gained}`,floatKind:"good",duration:360});
+        }
+      }
       api.log(`${unit.name}のターン終了効果：神秘${spent}を消耗し、${recipients}人に基本防御数値増加${spent/5}。`,"good");
     }
   }
